@@ -1,0 +1,124 @@
+import type { FastifyBaseLogger } from "fastify";
+import { prisma } from "@payrecon/db";
+import type { OrderRepository } from "../repositories/order.repository";
+import type { PaymentEventRepository } from "../repositories/payment-event.repository";
+import type { MismatchRepository } from "../repositories/mismatch.repository";
+import type { LedgerRepository } from "../repositories/ledger.repository";
+import { reconcile } from "./reconciliation.service";
+import { createLedgerEntries } from "./ledger.service";
+
+export interface ReconciliationRunnerOptions {
+  delayThresholdMs: number;
+}
+
+/**
+ * Loads a PaymentEvent + its Order from Postgres, runs the pure reconcile()
+ * logic, and persists the outcome. Any exception here (DB error, etc.)
+ * propagates to the caller (StreamConsumer), which treats it as a transient
+ * processing failure — not a business mismatch — and retries.
+ */
+export class ReconciliationRunner {
+  constructor(
+    private readonly orderRepository: OrderRepository,
+    private readonly paymentEventRepository: PaymentEventRepository,
+    private readonly mismatchRepository: MismatchRepository,
+    private readonly ledgerRepository: LedgerRepository,
+    private readonly logger: FastifyBaseLogger,
+    private readonly options: ReconciliationRunnerOptions,
+  ) {}
+
+  async run(paymentEventId: string): Promise<void> {
+    const paymentEvent = await this.paymentEventRepository.findById(paymentEventId);
+    if (!paymentEvent) {
+      // Can legitimately happen: a retry-scheduled message for an event that
+      // was already dead-lettered/reprocessed by another path. Not an error.
+      this.logger.warn({ paymentEventId }, "payment event not found, skipping");
+      return;
+    }
+
+    const order = await this.resolveOrder(paymentEvent.id, paymentEvent.orderId, paymentEvent.rawPayload);
+
+    const result = reconcile({
+      paymentEvent: {
+        amount: paymentEvent.amount,
+        currency: paymentEvent.currency,
+        gatewayStatus: paymentEvent.gatewayStatus,
+        receivedAt: paymentEvent.receivedAt,
+      },
+      order,
+      delayThresholdMs: this.options.delayThresholdMs,
+    });
+
+    if (result.mismatches.length > 0) {
+      await this.mismatchRepository.createMany(paymentEvent.id, result.mismatches);
+    }
+
+    if (result.orderStatusUpdate && order) {
+      await this.orderRepository.updateStatus(order.id, result.orderStatusUpdate);
+
+      // Ledger writes + the reconciliation-state update are the one place a
+      // partial write is a real correctness bug (a debit persisted without
+      // its matching credit breaks the balance invariant /ledger/balance
+      // relies on) — wrap just these two in a transaction. The mismatch and
+      // order-status writes above are left as-is; they're already tolerant
+      // of partial failure via retries/attempts.
+      const drafts = createLedgerEntries({
+        amount: paymentEvent.amount,
+        currency: paymentEvent.currency,
+        orderStatusUpdate: result.orderStatusUpdate,
+      });
+
+      await prisma.$transaction(async (tx) => {
+        await this.ledgerRepository.createMany(tx, paymentEvent.id, order.id, drafts);
+        await tx.paymentEvent.update({
+          where: { id: paymentEvent.id },
+          data: { reconciliationState: result.state, processedAt: new Date() },
+        });
+      });
+    } else {
+      await this.paymentEventRepository.markProcessed(paymentEvent.id, result.state);
+    }
+
+    this.logger.info(
+      { paymentEventId, state: result.state, mismatchCount: result.mismatches.length },
+      "reconciliation complete",
+    );
+  }
+
+  /**
+   * The FK-backed orderId column is only set once the order exists at
+   * ingestion time (see ingestion's WebhookService). If it's still null,
+   * re-check by the order id embedded in the raw payload — the order may
+   * have been created since, which is exactly the "delayed order creation"
+   * out-of-order case this system needs to handle. Backfill the column when
+   * found so we don't repeat this lookup on subsequent retries.
+   */
+  private async resolveOrder(
+    paymentEventId: string,
+    orderId: string | null,
+    rawPayload: unknown,
+  ): ReturnType<OrderRepository["findById"]> {
+    if (orderId) {
+      return this.orderRepository.findById(orderId);
+    }
+
+    const intendedOrderId = this.extractOrderId(rawPayload);
+    if (!intendedOrderId) {
+      return null;
+    }
+
+    const order = await this.orderRepository.findById(intendedOrderId);
+    if (order) {
+      await this.paymentEventRepository.attachOrder(paymentEventId, order.id);
+    }
+    return order;
+  }
+
+  private extractOrderId(rawPayload: unknown): string | null {
+    if (rawPayload && typeof rawPayload === "object" && "orderId" in rawPayload) {
+      const value = (rawPayload as { orderId?: unknown }).orderId;
+      return typeof value === "string" ? value : null;
+    }
+    return null;
+  }
+}
