@@ -2,6 +2,8 @@
 
 ReconFlow compares payment notifications with orders and bank settlement files. Operators can inspect mismatches and check whether ledger entries balance.
 
+Use **Export CSV** on Orders, Ledger or Mismatches to download the rows currently shown (up to 50). Filters apply before export. Files include full identifiers, UTC timestamps, and integer amounts in minor units with a separate currency column. The browser creates each file from data already loaded for the signed-in user.
+
 This independent repository starts from Vinit Sikri’s MIT-licensed PayRecon snapshot. The first commit preserves the imported code. See [LICENSE](LICENSE) for attribution. Internal npm packages retain the original namespace.
 
 - **Settlement lookups** — Fetch payment details in groups of 500 unique event IDs before processing rows. Each group sees data at lookup time. Later arrivals require reconciliation. Writes remain per row.

@@ -1,3 +1,4 @@
+import { ExportCsv } from "../components/ExportCsv";
 import { useState } from "react";
 import { useLedgerEntries } from "../api/hooks";
 import { StatusPill } from "../components/StatusPill";
@@ -17,6 +18,20 @@ export function Ledger() {
           <option value="PENDING_SETTLEMENT">Pending settlement</option>
           <option value="SETTLED">Settled</option>
         </select>
+        <ExportCsv
+          name="ledger"
+          rows={entries.data?.entries}
+          columns={{
+            entry_id: (r) => r.id,
+            payment_event_id: (r) => r.paymentEventId,
+            account: (r) => r.accountType,
+            direction: (r) => r.direction,
+            amount_minor: (r) => r.amount,
+            currency: (r) => r.currency,
+            status: (r) => r.status,
+            created_at: (r) => r.createdAt,
+          }}
+        />
       </div>
 
       <div className="table-scroll">

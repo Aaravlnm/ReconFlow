@@ -1,3 +1,4 @@
+import { ExportCsv } from "../components/ExportCsv";
 import { Review } from "./Audit";
 import { useState } from "react";
 import { useMismatches } from "../api/hooks";
@@ -13,7 +14,7 @@ export function Mismatches({ role = "viewer" }: { role?: string }) {
   const rows = mismatches.data?.mismatches ?? [];
   const active = rows.find((r) => r.id === selected);
   const visible = rows
-    .filter((r) => !status || r.reviewStatus === status)
+    .filter((r) => !status || (r.reviewStatus ?? "OPEN") === status)
     .filter(({ reason, paymentEvent }) =>
       [reason, paymentEvent.gatewayEventId, paymentEvent.orderId].some((value) =>
         value?.toLowerCase().includes(term),
@@ -38,6 +39,20 @@ export function Mismatches({ role = "viewer" }: { role?: string }) {
         <option value="INVESTIGATING">Investigating</option>
         <option value="RESOLVED">Resolved</option>
       </select>
+      <ExportCsv
+        name="mismatches"
+        rows={visible}
+        columns={{
+          case_id: (r) => r.id,
+          gateway_event_id: (r) => r.paymentEvent.gatewayEventId,
+          order_id: (r) => r.paymentEvent.orderId,
+          reason: (r) => r.reason,
+          amount_minor: (r) => r.paymentEvent.amount,
+          currency: (r) => r.paymentEvent.currency,
+          review_status: (r) => r.reviewStatus ?? "OPEN",
+          created_at: (r) => r.createdAt,
+        }}
+      />
       {active && (
         <>
           <button className="secondary" onClick={() => setSelected("")}>

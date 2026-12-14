@@ -1,3 +1,4 @@
+import { ExportCsv } from "../components/ExportCsv";
 import { useState } from "react";
 import { useCreateOrder, useOrders, useTriggerPayment } from "../api/hooks";
 import { StatusPill } from "../components/StatusPill";
@@ -77,6 +78,17 @@ export function Orders({ canCreate }: { canCreate: boolean }) {
             <option key={s}>{s}</option>
           ))}
         </select>
+        <ExportCsv
+          name="orders"
+          rows={rows}
+          columns={{
+            order_id: (r) => r.id,
+            amount_minor: (r) => r.amount,
+            currency: (r) => r.currency,
+            status: (r) => r.status,
+            created_at: (r) => r.createdAt,
+          }}
+        />
       </div>
       {orders.isError ? (
         <p role="alert">Could not load orders.</p>
