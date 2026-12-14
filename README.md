@@ -26,9 +26,9 @@ Explore 90 synthetic orders in a read-only dashboard. The demo runs in the brows
 3. Inspect **Mismatches** to review event details and case history. Admins can upload settlement files and inspect automatic decisions in **Audit log**.
 4. Use **Export CSV** on Orders, Ledger or Mismatches to download the visible rows, up to 50 at a time. Exports include full IDs, UTC timestamps, amounts in minor units and currency codes.
 
-## Project origins
+## License and origins
 
-This independent repository starts from Vinit Sikri’s MIT-licensed PayRecon snapshot. The first commit preserves the imported code. See [LICENSE](LICENSE) for attribution. Internal npm packages retain the original namespace.
+ReconFlow is distributed under the [MIT License](LICENSE). It builds on PayRecon and retains the original internal npm package names.
 
 - **Settlement lookups** — Fetch payment details in groups of 500 unique event IDs before processing rows. Each group sees data at lookup time. Later arrivals require reconciliation. Writes remain per row.
 - **Mismatch search** — Filter the latest 50 records by reason, full payment event ID or order ID.

@@ -2,7 +2,7 @@
 
 ## A 60-second introduction
 
-ReconFlow compares three records of a payment. An order says what the customer owes, a gateway event reports what happened, and a settlement file shows what cleared. I extended Vinit Sikri’s MIT-licensed PayRecon project with role-based access, versioned case reviews, refund handling, automatic resolution of verified delays, and a dashboard. The most important design choice was deciding when software has enough evidence to book a payment. A late success needs an untouched delay case, an unpaid order, and a matching settlement row. Conflicts go to a person.
+ReconFlow compares three records of a payment. An order says what the customer owes, a gateway event reports what happened, and a settlement file shows what cleared. I extended the MIT-licensed PayRecon project with role-based access, versioned case reviews, refund handling, automatic resolution of verified delays, and a dashboard. The most important design choice was deciding when software has enough evidence to book a payment. A late success needs an untouched delay case, an unpaid order, and a matching settlement row. Conflicts go to a person.
 
 ## Three-minute demo
 
