@@ -4,6 +4,7 @@ ReconFlow compares payment notifications with orders and bank settlement files. 
 
 This independent repository starts from Vinit Sikri’s MIT-licensed PayRecon snapshot. The first commit preserves the imported code. See [LICENSE](LICENSE) for attribution. Internal npm packages retain the original namespace.
 
+- **Settlement lookups** — Fetch payment details in groups of 500 unique event IDs before processing rows. Each group sees data at lookup time. Later arrivals require reconciliation. Writes remain per row.
 - **Mismatch search** — Filter the latest 50 records by reason, full payment event ID or order ID.
 
 ## ✨ Highlights

@@ -44,8 +44,9 @@ export class SettlementService {
     let mismatchedCount = 0;
     let unmatchedCount = 0;
 
+    const events = await this.paymentEventRepository.findForSettlement(rows.map((row) => row.gatewayEventId));
     for (const row of rows) {
-      const paymentEvent = await this.paymentEventRepository.findByGatewayEventId(row.gatewayEventId);
+      const paymentEvent = events.get(row.gatewayEventId);
       const matchStatus = matchSettlementRecord(
         { amount: row.amount, currency: row.currency },
         paymentEvent ? { amount: paymentEvent.amount, currency: paymentEvent.currency } : null,
