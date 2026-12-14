@@ -103,6 +103,10 @@ export function useUploadSettlement() {
     mutationFn: (file: File) => apiUpload<SettlementBatch>("/settlements", file),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["settlements"] });
+      void queryClient.invalidateQueries({ queryKey: ["orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["stats"] });
+      void queryClient.invalidateQueries({ queryKey: ["audit"] });
+      void queryClient.invalidateQueries({ queryKey: ["refunds"] });
       void queryClient.invalidateQueries({ queryKey: ["ledger"] });
     },
   });

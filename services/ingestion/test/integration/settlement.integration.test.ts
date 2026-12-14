@@ -176,4 +176,112 @@ describe("settlement upload (integration)", () => {
     const batchCount = await prisma.settlementBatch.count();
     expect(batchCount).toBe(1);
   });
+  async function delayed() {
+    const order = await prisma.order.create({
+      data: { amount: 5000, currency: "USD", createdAt: new Date(Date.now() - 3600000) },
+    });
+    const event = await prisma.paymentEvent.create({
+      data: {
+        orderId: order.id,
+        gatewayEventId: randomUUID(),
+        idempotencyKey: randomUUID(),
+        amount: 5000,
+        currency: "USD",
+        gatewayStatus: "SUCCESS",
+        reconciliationState: "MISMATCHED",
+        rawPayload: { orderId: order.id },
+      },
+    });
+    const issue = await prisma.mismatch.create({
+      data: { paymentEventId: event.id, reason: "DELAYED_WEBHOOK", detail: { delayMs: 3600000 } },
+    });
+    const line = event.gatewayEventId + ",5000,USD," + new Date().toISOString();
+    const upload = (rows = line) =>
+      app.inject({
+        method: "POST",
+        url: "/settlements",
+        ...buildMultipartUpload("late.csv", "gatewayEventId,amount,currency,settledAt\n" + rows),
+      });
+    return { order, event, issue, line, upload };
+  }
+
+  it("books a verified late success exactly once and preserves the review trail", async () => {
+    const { order, event, issue, upload, line } = await delayed();
+    const response = await upload();
+    expect(response.statusCode).toBe(201);
+    await upload();
+    await upload(line + "\n");
+    expect(await prisma.mismatch.findUniqueOrThrow({ where: { id: issue.id } })).toMatchObject({
+      reviewStatus: "RESOLVED",
+      revision: 1,
+    });
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe("PAID");
+    expect(
+      (await prisma.paymentEvent.findUniqueOrThrow({ where: { id: event.id } })).reconciliationState,
+    ).toBe("MATCHED");
+    const entries = await prisma.ledgerEntry.findMany({ where: { paymentEventId: event.id } });
+    expect(entries).toHaveLength(2);
+    expect(entries.map((e) => e.direction).sort()).toEqual(["CREDIT", "DEBIT"]);
+    for (const entry of entries)
+      expect(entry).toMatchObject({
+        amount: 5000,
+        status: "SETTLED",
+        currency: "USD",
+        settlementRecordId: expect.any(String),
+      });
+    expect(await prisma.auditEntry.findMany({ where: { subjectId: issue.id } })).toEqual([
+      expect.objectContaining({
+        actor: "system",
+        action: "AUTO_RESOLVE",
+        note: expect.stringContaining(response.json().id),
+      }),
+    ]);
+  });
+
+  it.each([
+    "comment",
+    "another issue",
+    "amount",
+    "duplicate row",
+    "paid",
+    "currency",
+    "failed",
+    "second success",
+  ])("leaves ambiguous delays untouched (%s)", async (reason) => {
+    const { order, event, issue, upload, line } = await delayed();
+    if (reason === "comment")
+      await prisma.mismatch.update({ where: { id: issue.id }, data: { revision: 1 } });
+    if (reason === "another issue")
+      await prisma.mismatch.create({
+        data: { paymentEventId: event.id, reason: "STATUS_CONFLICT", detail: {} },
+      });
+    if (reason === "paid") await prisma.order.update({ where: { id: order.id }, data: { status: "PAID" } });
+    if (reason === "currency")
+      await prisma.order.update({ where: { id: order.id }, data: { currency: "INR" } });
+    if (reason === "failed")
+      await prisma.paymentEvent.update({ where: { id: event.id }, data: { gatewayStatus: "FAILED" } });
+    if (reason === "second success")
+      await prisma.paymentEvent.create({
+        data: {
+          orderId: order.id,
+          gatewayEventId: randomUUID(),
+          idempotencyKey: randomUUID(),
+          amount: 5000,
+          currency: "USD",
+          gatewayStatus: "SUCCESS",
+          rawPayload: {},
+        },
+      });
+    const response = await upload(
+      reason === "amount"
+        ? line.replace(",5000,", ",4999,")
+        : reason === "duplicate row"
+          ? line + "\n" + line
+          : line,
+    );
+    expect(response.statusCode).toBe(201);
+    expect((await prisma.mismatch.findUniqueOrThrow({ where: { id: issue.id } })).reviewStatus).toBe("OPEN");
+    expect(await prisma.ledgerEntry.count()).toBe(0);
+    expect(await prisma.auditEntry.count({ where: { subjectId: issue.id } })).toBe(0);
+  });
 });

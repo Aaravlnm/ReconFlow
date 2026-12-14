@@ -1,3 +1,4 @@
+import { resolveDelay } from "./resolve-delay";
 import { createHash } from "node:crypto";
 import { parse } from "csv-parse/sync";
 import {
@@ -50,6 +51,8 @@ export class SettlementService {
     let unmatchedCount = 0;
 
     const events = await this.paymentEventRepository.findForSettlement(rows.map((row) => row.gatewayEventId));
+    const counts = new Map<string, number>();
+    for (const { gatewayEventId: id } of rows) counts.set(id, (counts.get(id) ?? 0) + 1);
     for (const row of rows) {
       const paymentEvent = events.get(row.gatewayEventId);
       const matchStatus = matchSettlementRecord(
@@ -68,7 +71,11 @@ export class SettlementService {
       });
 
       if (matchStatus === SettlementMatchStatus.MATCHED && paymentEvent) {
-        await this.ledgerRepository.settleForPaymentEvent(paymentEvent.id, record.id);
+        if (paymentEvent.reconciliationState === "MISMATCHED") {
+          if (counts.get(row.gatewayEventId) === 1) await resolveDelay(record, actor);
+        } else {
+          await this.ledgerRepository.settleForPaymentEvent(paymentEvent.id, record.id);
+        }
         matchedCount += 1;
       } else if (matchStatus === SettlementMatchStatus.AMOUNT_MISMATCH) {
         mismatchedCount += 1;

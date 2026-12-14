@@ -282,3 +282,9 @@ Full endpoint list:
 | GET | `/settlements` / `/settlements/:id` | ingestion | List batches / batch detail with per-record match status |
 | POST | `/payments` | mock-gateway | Simulate a gateway payment for an order |
 | GET | `/health`, `/health/ready` | all services | Liveness / readiness (DB + Redis) |
+
+### Settlement-backed resolution
+
+An admin settlement upload can resolve an untouched, open DELAYED_WEBHOOK case when a single successful event agrees with the original unpaid order and a unique settlement row on amount and currency. The settlement must fall between order creation and upload. Conflicting payments, prior settlements, ledger entries, other mismatch reasons or prior review activity leave the case for human review.
+
+The order lock, review revision check, balanced settled entries, payment and order updates, and AUTO_RESOLVE audit entry share one transaction per eligible row. The original mismatch remains visible in case history. Only upload trusted statements. Reopening a review does not reverse a booking.

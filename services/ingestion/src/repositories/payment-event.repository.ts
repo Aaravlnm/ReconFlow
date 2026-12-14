@@ -9,12 +9,15 @@ export interface ReconciliationStateCount {
 export class PaymentEventRepository {
   async findForSettlement(ids: string[]) {
     const unique = [...new Set(ids)];
-    const events = new Map<string, Pick<PaymentEvent, "id" | "amount" | "currency">>();
+    const events = new Map<
+      string,
+      Pick<PaymentEvent, "id" | "amount" | "currency" | "reconciliationState">
+    >();
     const chunkSize = 500;
     for (let i = 0; i < unique.length; i += chunkSize) {
       const batch = await prisma.paymentEvent.findMany({
         where: { gatewayEventId: { in: unique.slice(i, i + chunkSize) } },
-        select: { id: true, amount: true, currency: true, gatewayEventId: true },
+        select: { id: true, amount: true, currency: true, gatewayEventId: true, reconciliationState: true },
       });
       for (const event of batch) events.set(event.gatewayEventId, event);
     }
