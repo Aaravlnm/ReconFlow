@@ -8,7 +8,7 @@ Explore 90 synthetic orders in a read-only dashboard. The demo runs in the brows
 
 ![ReconFlow overview with payment volume, match rate and recent orders](docs/images/overview.png)
 
-[Three-minute walkthrough and system design questions](docs/interview.md) · [Workspace sign-in](https://reconflow-aaravlnm-2kki.onrender.com/)
+[Workspace sign-in](https://reconflow-aaravlnm-2kki.onrender.com/)
 
 <details>
 <summary>See the landing page, mismatch review and mobile dashboard</summary>
