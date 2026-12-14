@@ -71,6 +71,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Test deployment configuration
+        run: node --test scripts/redis-url.test.mjs
+
       - name: Test (unit + integration)
         run: npm run test
 

@@ -1,3 +1,4 @@
+import { redisUrl } from "./redis-url.mjs";
 // Single web service for a low-traffic demo. The three application processes
 // stay on loopback so one incoming dashboard request wakes the whole stack.
 import { spawn } from "node:child_process";
@@ -7,11 +8,10 @@ import proxy from "@fastify/http-proxy";
 import files from "@fastify/static";
 import { hashSync } from "bcryptjs";
 
-const { DATABASE_URL, REDIS_URL, JWT_SECRET, WEBHOOK_HMAC_SECRET, ADMIN_PASSWORD, PORT } = process.env;
+const { DATABASE_URL, JWT_SECRET, WEBHOOK_HMAC_SECRET, ADMIN_PASSWORD, PORT } = process.env;
 if (!ADMIN_PASSWORD || ADMIN_PASSWORD.length < 16 || Buffer.byteLength(ADMIN_PASSWORD) > 72)
   throw Error("Expected a 16–72 byte admin password");
-if (!REDIS_URL?.startsWith("rediss://") && !REDIS_URL?.startsWith("redis://127.0.0.1:"))
-  throw Error("Set REDIS_URL to the Upstash rediss:// connection string");
+const REDIS_URL = redisUrl(process.env.REDIS_URL);
 const AUTH_USERS = JSON.stringify([{ username: "admin", role: "admin", hash: hashSync(ADMIN_PASSWORD, 12) }]);
 const host = "127.0.0.1";
 const api = "http://127.0.0.1:3201";
