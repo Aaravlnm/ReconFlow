@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Payment Reconciliation & Settlement Engine",
   "license": "MIT",
+  "maintainers": ["Aarav (https://github.com/Aaravlnm)"],
   "engines": {
     "node": ">=20.0.0"
   },

@@ -1,5 +1,7 @@
 # ReconFlow
 
+Maintained by [Aarav](https://github.com/Aaravlnm) · TypeScript · React · Fastify · PostgreSQL · Redis
+
 ReconFlow compares payment notifications with orders and bank settlement files. Operators can inspect mismatches and check whether ledger entries balance.
 
 [Try the demo without signing in](https://reconflow-aaravlnm-2kki.onrender.com/?demo=1) · [Architecture walkthrough](docs/architecture.md) · [Local setup](#setup) · [Benchmark](#dashboard-performance)
@@ -26,9 +28,9 @@ Explore 90 synthetic orders in a read-only dashboard. The demo runs in the brows
 3. Inspect **Mismatches** to review event details and case history. Admins can upload settlement files and inspect automatic decisions in **Audit log**.
 4. Use **Export CSV** on Orders, Ledger or Mismatches to download the visible rows, up to 50 at a time. Exports include full IDs, UTC timestamps, amounts in minor units and currency codes.
 
-## License and origins
+## ReconFlow development
 
-ReconFlow is distributed under the [MIT License](LICENSE). It builds on PayRecon and retains the original internal npm package names.
+Aarav maintains the dashboard, role-based access, refund workflows, case reviews and settlement-backed resolution in this repository. The [order benchmark](#dashboard-performance) includes a reproducible query and its local measurements.
 
 - **Settlement lookups** — Fetch payment details in groups of 500 unique event IDs before processing rows. Each group sees data at lookup time. Later arrivals require reconciliation. Writes remain per row.
 - **Mismatch search** — Filter the latest 50 records by reason, full payment event ID or order ID.
@@ -132,7 +134,7 @@ services/
 
 Each service follows the same layered structure: `routes → controllers → services → repositories`, with a `buildApp(env)` composition root (see `services/*/src/app.ts`) that constructs every dependency once and threads it through closures — nothing reaches for a module-level singleton, which is what makes the integration tests able to spin up a fully wired app against a real test database.
 
-## Deploy a portfolio demo
+## Deploy on Render
 
 [Deploy with Render](https://render.com/deploy?repo=https://github.com/Aaravlnm/ReconFlow)
 
@@ -327,3 +329,7 @@ The order lock, review revision check, balanced settled entries, payment and ord
 | Added composite index on status, createdAt and id | 0.039 ms | 0.149 ms |
 
 These measurements cover one first-page query. They exclude network, API processing and browser rendering. Hardware, data distribution, concurrent load and PostgreSQL settings affect the results.
+
+## License
+
+ReconFlow builds on PayRecon. The original code and ReconFlow modifications are distributed under the [MIT License](LICENSE).
