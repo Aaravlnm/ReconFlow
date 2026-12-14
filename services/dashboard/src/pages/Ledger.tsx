@@ -19,32 +19,34 @@ export function Ledger() {
         </select>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Account</th>
-            <th>Direction</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Payment event</th>
-            <th>Created</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.data?.entries.map((entry) => (
-            <tr key={entry.id}>
-              <td>{entry.accountType}</td>
-              <td>{entry.direction}</td>
-              <td>{formatMinorUnits(entry.amount, entry.currency)}</td>
-              <td>
-                <StatusPill status={entry.status} />
-              </td>
-              <td className="mono">{entry.paymentEventId.slice(0, 8)}</td>
-              <td className="muted">{new Date(entry.createdAt).toLocaleString()}</td>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Direction</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Payment event</th>
+              <th>Created</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {entries.data?.entries.map((entry) => (
+              <tr key={entry.id}>
+                <td>{entry.accountType}</td>
+                <td>{entry.direction}</td>
+                <td>{formatMinorUnits(entry.amount, entry.currency)}</td>
+                <td>
+                  <StatusPill status={entry.status} />
+                </td>
+                <td className="mono">{entry.paymentEventId.slice(0, 8)}</td>
+                <td className="muted">{new Date(entry.createdAt).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

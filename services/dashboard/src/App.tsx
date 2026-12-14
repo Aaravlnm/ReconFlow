@@ -1,10 +1,31 @@
+import "@fontsource-variable/inter";
+import {
+  Layers,
+  LayoutDashboard,
+  ShoppingBag,
+  ScanSearch,
+  BookOpen,
+  Undo2,
+  Landmark,
+  History,
+  Sun,
+  Moon,
+  LogOut,
+  Menu,
+  X,
+  RefreshCw,
+  ArrowRight,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { Audit } from "./pages/Audit";
 import { Refunds } from "./pages/Refunds";
 import { useCallback, useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiPost, setToken, ApiError } from "./api/client";
 type Session = { username: string; role: "viewer" | "operator" | "admin"; expiresIn: number };
-import { NavLink, Route, Routes } from "react-router-dom";
+import { useLocation, NavLink, Route, Routes } from "react-router-dom";
 import { Overview } from "./pages/Overview";
 import { Orders } from "./pages/Orders";
 import { Mismatches } from "./pages/Mismatches";
@@ -21,12 +42,43 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
+  const [dark, toggle] = useState(() => localStorage.getItem("rf-theme") === "dark");
+  const [open, show] = useState(false);
+  const [visible, reveal] = useState(false);
+  const [refreshing, spin] = useState(false);
+  const { pathname } = useLocation();
+  const icons = [LayoutDashboard, ShoppingBag, ScanSearch, BookOpen, Undo2, Landmark, History];
+  const brand = (
+    <h1>
+      <span className="logo">
+        <Layers size={23} />
+      </span>
+      ReconFlow
+    </h1>
+  );
+  const theme = (
+    <button
+      className="icon"
+      aria-label={dark ? "Light mode" : "Dark mode"}
+      onClick={() => {
+        toggle(!dark);
+        localStorage.setItem("rf-theme", dark ? "light" : "dark");
+      }}
+    >
+      {dark ? <Sun /> : <Moon />}
+    </button>
+  );
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
   const cache = useQueryClient();
   const [session, setSession] = useState<Session | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const clearSession = useCallback(
     (message: string) => {
+      show(false);
+      reveal(false);
       setToken();
       cache.clear();
       setSession(null);
@@ -69,6 +121,7 @@ export default function App() {
     }
   }
   async function logout() {
+    reveal(false);
     setBusy(true);
     const request = apiPost("/auth/logout", {});
     clearSession("");
@@ -82,59 +135,142 @@ export default function App() {
   }
   if (!session)
     return (
-      <main className="login card">
-        <h1>ReconFlow</h1>
-        <p>Sign in to your reconciliation dashboard</p>
-        <form onSubmit={login}>
-          <label>
-            Username
-            <input name="username" autoComplete="username" required />
-          </label>
-          <label>
-            Password
-            <input type="password" name="password" autoComplete="current-password" required />
-          </label>
-          {error && (
-            <p role="alert" className="status-critical">
-              {error}
+      <main className="login">
+        <aside>
+          {brand}
+          <div className="pitch">
+            <small>PAYMENT OPERATIONS</small>
+            <h2>
+              Follow every payment
+              <br />
+              from order to settlement.
+            </h2>
+            <p>Reconcile transactions, investigate differences and track refunds in one workspace.</p>
+          </div>
+          <svg className="waves" viewBox="0 0 640 390" aria-hidden="true">
+            {Array.from({ length: 36 }, (_, i) => (
+              <path
+                key={i}
+                d={`M-20 ${120 + i * 8} C200 ${-130 + i * 16} 320 ${530 - i * 12} 680 ${20 + i * 7}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+              />
+            ))}
+          </svg>
+        </aside>
+        <div className="loginPane">
+          {theme}
+          <div className="loginBox">
+            {brand}
+            <h2>Welcome back</h2>
+            <p>Sign in to your ReconFlow workspace.</p>
+            <form onSubmit={login}>
+              <label>
+                Username
+                <input name="username" autoComplete="username" required />
+              </label>
+              <label>
+                Password
+                <input
+                  type={visible ? "text" : "password"}
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+              <button
+                type="button"
+                className="eye icon"
+                aria-label={visible ? "Hide password" : "Show password"}
+                onClick={() => reveal(!visible)}
+              >
+                {visible ? <EyeOff /> : <Eye />}
+              </button>
+              {error && (
+                <p role="alert" className="status-critical">
+                  {error}
+                </p>
+              )}
+              <button disabled={busy}>
+                {busy ? "Signing in…" : "Sign in"} <ArrowRight />
+              </button>
+            </form>
+            <p className="secure">
+              <ShieldCheck /> Simulated payment environment
             </p>
-          )}
-          <button disabled={busy}>Sign in</button>
-        </form>
+          </div>
+        </div>
       </main>
     );
+  const items =
+    session.role === "admin" ? [...NAV_ITEMS, { to: "/audit", label: "Audit log", end: false }] : NAV_ITEMS;
   return (
     <>
-      <nav className="app-nav">
-        <h1>ReconFlow</h1>
-        {session.role === "admin" && <NavLink to="/audit">Audit log</NavLink>}
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) => (isActive ? "active" : "")}
-          >
-            {item.label}
-          </NavLink>
-        ))}
-        <p>
-          {session.username} · {session.role}
-        </p>
-        <button className="secondary" onClick={logout}>
+      {open && <button aria-label="Dismiss navigation" className="scrim" onClick={() => show(false)} />}
+      <nav className={"app-nav" + (open ? " open" : "")}>
+        {brand}
+        <small>WORKSPACE</small>
+        {items.map((item, i) => {
+          const Icon = icons[i]!;
+          return (
+            <NavLink key={item.to} to={item.to} end={item.end} onClick={() => show(false)}>
+              <Icon />
+              {item.label}
+            </NavLink>
+          );
+        })}
+        <div className="profile">
+          <span>{session.username.slice(0, 2).toUpperCase()}</span>
+          <div>
+            <b>{session.username}</b>
+            <br />
+            {session.role}
+          </div>
+        </div>
+        <button onClick={logout}>
+          <LogOut />
           Sign out
         </button>
       </nav>
       <main className="app-main">
-        <Routes>
-          {session.role === "admin" && <Route path="/audit" element={<Audit />} />}
-          <Route path="/" element={<Overview />} />
-          <Route path="/orders" element={<Orders canCreate={session.role !== "viewer"} />} />
-          <Route path="/mismatches" element={<Mismatches role={session.role} />} />
-          <Route path="/ledger" element={<Ledger />} />
-          <Route path="/refunds" element={<Refunds canRefund={session.role === "admin"} />} />
-          <Route path="/settlements" element={<Settlements canUpload={session.role === "admin"} />} />
-        </Routes>
+        <header>
+          <button className="icon mobile" aria-label="Toggle navigation" onClick={() => show(!open)}>
+            {open ? <X /> : <Menu />}
+          </button>
+          <span>Workspace &nbsp; / &nbsp; </span>
+          {items.find((i) => i.to === pathname)?.label}
+          <div className="tools">
+            <button
+              title="Refresh data"
+              aria-label="Refresh data"
+              disabled={refreshing}
+              className="icon"
+              onClick={async () => {
+                spin(true);
+                try {
+                  await cache.invalidateQueries();
+                } finally {
+                  spin(false);
+                }
+              }}
+            >
+              <RefreshCw className={refreshing ? "spin" : ""} />
+            </button>
+            {theme}
+          </div>
+        </header>
+        <div className="content">
+          <Routes>
+            {session.role === "admin" && <Route path="/audit" element={<Audit />} />}
+            <Route path="/" element={<Overview />} />
+            <Route path="/orders" element={<Orders canCreate={session.role !== "viewer"} />} />
+            <Route path="/mismatches" element={<Mismatches role={session.role} />} />
+            <Route path="/ledger" element={<Ledger />} />
+            <Route path="/refunds" element={<Refunds canRefund={session.role === "admin"} />} />
+            <Route path="/settlements" element={<Settlements canUpload={session.role === "admin"} />} />
+          </Routes>
+        </div>
       </main>
     </>
   );

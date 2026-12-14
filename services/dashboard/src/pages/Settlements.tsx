@@ -35,60 +35,64 @@ export function Settlements({ canUpload }: { canUpload: boolean }) {
         </div>
       )}
 
-      <table style={{ marginBottom: 24 }}>
-        <thead>
-          <tr>
-            <th>File</th>
-            <th>Status</th>
-            <th>Records</th>
-            <th>Matched</th>
-            <th>Mismatched</th>
-            <th>Unmatched</th>
-            <th>Uploaded</th>
-          </tr>
-        </thead>
-        <tbody>
-          {batches.data?.batches.map((batch) => (
-            <tr key={batch.id} onClick={() => setSelectedId(batch.id)} style={{ cursor: "pointer" }}>
-              <td>{batch.filename}</td>
-              <td>
-                <StatusPill status={batch.status} />
-              </td>
-              <td>{batch.totalRecords}</td>
-              <td>{batch.matchedCount}</td>
-              <td>{batch.mismatchedCount}</td>
-              <td>{batch.unmatchedCount}</td>
-              <td className="muted">{new Date(batch.uploadedAt).toLocaleString()}</td>
+      <div className="table-scroll">
+        <table style={{ marginBottom: 24 }}>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Status</th>
+              <th>Records</th>
+              <th>Matched</th>
+              <th>Mismatched</th>
+              <th>Unmatched</th>
+              <th>Uploaded</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {batches.data?.batches.map((batch) => (
+              <tr key={batch.id} onClick={() => setSelectedId(batch.id)} style={{ cursor: "pointer" }}>
+                <td>{batch.filename}</td>
+                <td>
+                  <StatusPill status={batch.status} />
+                </td>
+                <td>{batch.totalRecords}</td>
+                <td>{batch.matchedCount}</td>
+                <td>{batch.mismatchedCount}</td>
+                <td>{batch.unmatchedCount}</td>
+                <td className="muted">{new Date(batch.uploadedAt).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {detail.data ? (
         <div className="card">
           <h3>Batch detail — {detail.data.filename}</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Gateway event</th>
-                <th>Amount</th>
-                <th>Settled at</th>
-                <th>Match status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {detail.data.records.map((record) => (
-                <tr key={record.id}>
-                  <td className="mono">{record.gatewayEventId.slice(0, 16)}</td>
-                  <td>{formatMinorUnits(record.amount, record.currency)}</td>
-                  <td className="muted">{new Date(record.settledAt).toLocaleString()}</td>
-                  <td>
-                    <StatusPill status={record.matchStatus} />
-                  </td>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Gateway event</th>
+                  <th>Amount</th>
+                  <th>Settled at</th>
+                  <th>Match status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {detail.data.records.map((record) => (
+                  <tr key={record.id}>
+                    <td className="mono">{record.gatewayEventId.slice(0, 16)}</td>
+                    <td>{formatMinorUnits(record.amount, record.currency)}</td>
+                    <td className="muted">{new Date(record.settledAt).toLocaleString()}</td>
+                    <td>
+                      <StatusPill status={record.matchStatus} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : null}
     </div>

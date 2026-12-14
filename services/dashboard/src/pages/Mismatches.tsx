@@ -53,34 +53,36 @@ export function Mismatches({ role = "viewer" }: { role?: string }) {
             ? "Loading…"
             : `Showing ${visible.length} of ${rows.length}`}
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Reason</th>
-            <th>Payment event</th>
-            <th>Amount</th>
-            <th>Order</th>
-            <th>When</th>
-            <th>Review</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visible.map((m) => (
-            <tr key={m.id}>
-              <td>{m.reason}</td>
-              <td className="mono">{m.paymentEvent.gatewayEventId.slice(0, 12)}</td>
-              <td>{formatMinorUnits(m.paymentEvent.amount, m.paymentEvent.currency)}</td>
-              <td className="mono">{m.paymentEvent.orderId ? m.paymentEvent.orderId.slice(0, 8) : "—"}</td>
-              <td className="muted">{new Date(m.createdAt).toLocaleString()}</td>
-              <td>
-                <button className="secondary" onClick={() => setSelected(m.id)}>
-                  {m.reviewStatus ?? "OPEN"}
-                </button>
-              </td>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Reason</th>
+              <th>Payment event</th>
+              <th>Amount</th>
+              <th>Order</th>
+              <th>When</th>
+              <th>Review</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {visible.map((m) => (
+              <tr key={m.id}>
+                <td>{m.reason}</td>
+                <td className="mono">{m.paymentEvent.gatewayEventId.slice(0, 12)}</td>
+                <td>{formatMinorUnits(m.paymentEvent.amount, m.paymentEvent.currency)}</td>
+                <td className="mono">{m.paymentEvent.orderId ? m.paymentEvent.orderId.slice(0, 8) : "—"}</td>
+                <td className="muted">{new Date(m.createdAt).toLocaleString()}</td>
+                <td>
+                  <button className="secondary" onClick={() => setSelected(m.id)}>
+                    {m.reviewStatus ?? "OPEN"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {mismatches.data?.mismatches.length === 0 ? (
         <p className="muted">No mismatches — clean reconciliation run.</p>
       ) : null}

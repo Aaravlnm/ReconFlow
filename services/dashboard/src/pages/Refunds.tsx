@@ -133,26 +133,28 @@ export function Refunds({ canRefund }: { canRefund: boolean }) {
       {list.data?.history.length === 0 ? (
         <p>No refunds recorded yet.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Refund event</th>
-              <th>Amount</th>
-              <th>Recorded</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.data?.history.map((r) => (
-              <tr key={r.gatewayEventId}>
-                <td className="mono">{r.orderId}</td>
-                <td className="mono">{r.gatewayEventId}</td>
-                <td>{money(r.amount, r.currency)}</td>
-                <td>{new Date(r.receivedAt).toLocaleString()}</td>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Refund event</th>
+                <th>Amount</th>
+                <th>Recorded</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {list.data?.history.map((r) => (
+                <tr key={r.gatewayEventId}>
+                  <td className="mono">{r.orderId}</td>
+                  <td className="mono">{r.gatewayEventId}</td>
+                  <td>{money(r.amount, r.currency)}</td>
+                  <td>{new Date(r.receivedAt).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import { activityRoutes } from "./routes/activity";
 import { reviewRoutes } from "./routes/reviews";
 import { refundRoutes } from "./routes/refunds";
 import { registerAuth } from "./auth";
@@ -93,6 +94,7 @@ export function buildApp(env: Env): BuiltApp {
   registerAuth(app, env, redis);
 
   app.register(refundRoutes);
+  app.register(activityRoutes);
   app.register(
     reviewRoutes(new Set(env.AUTH_USERS.filter((u) => u.role === "admin").map((u) => u.username))),
   );
