@@ -17,7 +17,7 @@ export default function App() {
   return (
     <>
       <nav className="app-nav">
-        <h1>PayRecon</h1>
+        <h1>ReconFlow</h1>
         {NAV_ITEMS.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>
             {item.label}
