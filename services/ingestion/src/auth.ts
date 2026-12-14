@@ -1,3 +1,4 @@
+import { limited } from "./rate-limit";
 import jwt from "@fastify/jwt";
 import { compare } from "bcryptjs";
 import { createHash, randomUUID } from "node:crypto";
@@ -25,9 +26,7 @@ export function registerAuth(app: FastifyInstance, env: Env, redis: RedisClient)
   app.post("/auth/login", { bodyLimit: 2048 }, async (req, reply) => {
     reply.header("Cache-Control", "no-store");
     const key = "auth:attempts:" + req.ip;
-    const count = await redis.incr(key);
-    if (count === 1) await redis.expire(key, 60);
-    if (count > 15) return reply.code(429).send({ message: "Please try again in a minute" });
+    if (await limited(redis, reply, key, 15)) return reply;
     const body = credentials.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ message: "Invalid credentials" });
     const account = env.AUTH_USERS.find((a) => a.username === body.data.username);

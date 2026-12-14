@@ -12,6 +12,7 @@
     "services/*"
   ],
   "scripts": {
+    "benchmark:orders": "dotenv -e .env -- node scripts/benchmark-orders.mjs",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint . --ext .ts,.tsx",

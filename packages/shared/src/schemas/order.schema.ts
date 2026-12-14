@@ -20,6 +20,12 @@ export type OrderIdParam = z.infer<typeof orderIdParamSchema>;
 export const listOrdersQuerySchema = z.object({
   status: z.enum(["CREATED", "PAID", "CANCELLED", "REFUNDED"]).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+  q: z
+    .string()
+    .trim()
+    .max(64)
+    .regex(/^[a-zA-Z0-9-]*$/)
+    .optional(),
   cursor: z.string().uuid().optional(),
 });
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;

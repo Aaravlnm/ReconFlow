@@ -1,11 +1,10 @@
 import { ExportCsv } from "../components/ExportCsv";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCreateOrder, useOrders, useTriggerPayment } from "../api/hooks";
 import { StatusPill } from "../components/StatusPill";
 import { formatMinorUnits } from "../lib/money";
 
 export function Orders({ canCreate }: { canCreate: boolean }) {
-  const orders = useOrders(50);
   const createOrder = useCreateOrder();
   const triggerPayment = useTriggerPayment();
   const [amount, setAmount] = useState("5000");
@@ -14,11 +13,18 @@ export function Orders({ canCreate }: { canCreate: boolean }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [notice, notify] = useState("");
-  const rows = orders.data?.orders.filter(
-    (o) =>
-      (!status || o.status === status) &&
-      (o.id + " " + o.currency).toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const [pages, setPages] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(query.trim());
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+  const orders = useOrders(50, status, search, pages.at(-1));
+  const pending = search !== query.trim();
+  const rows = pending ? undefined : orders.data?.orders;
+  const next = orders.data?.nextCursor;
   function feedback(success: string) {
     notify("");
     return { onSuccess: () => notify(success), onError: (error: Error) => notify(error.message) };
@@ -63,16 +69,27 @@ export function Orders({ canCreate }: { canCreate: boolean }) {
       )}
 
       <div role="status">{notice}</div>
-      <p className="muted">Search the latest 50 orders</p>
+      <p className="muted">Search all orders · 50 per page</p>
       <div className="form-row">
         <input
           type="search"
           placeholder="Order ID or currency"
           aria-label="Order ID or currency"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          maxLength={64}
+          onChange={(e) => {
+            setPages([]);
+            setQuery(e.target.value);
+          }}
         />
-        <select aria-label="Order status" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select
+          aria-label="Order status"
+          value={status}
+          onChange={(e) => {
+            setPages([]);
+            setStatus(e.target.value);
+          }}
+        >
           <option value="">All statuses</option>
           {["CREATED", "PAID", "REFUNDED", "CANCELLED"].map((s) => (
             <option key={s}>{s}</option>
@@ -90,12 +107,31 @@ export function Orders({ canCreate }: { canCreate: boolean }) {
           }}
         />
       </div>
+      {(pages.length > 0 || next) && (
+        <div className="form-row">
+          <button
+            className="secondary"
+            disabled={!pages.length}
+            onClick={() => setPages((p) => p.slice(0, -1))}
+          >
+            Previous
+          </button>
+          <span>Page {pages.length + 1}</span>
+          <button
+            className="secondary"
+            disabled={pending || !next}
+            onClick={() => next && setPages((p) => [...p, next])}
+          >
+            Next
+          </button>
+        </div>
+      )}
       {orders.isError ? (
         <p role="alert">Could not load orders.</p>
       ) : !rows ? (
         <p>Loading orders…</p>
       ) : !rows.length ? (
-        <p>{orders.data?.orders.length ? "No matching orders." : "No orders yet."}</p>
+        <p>{search || status ? "No matching orders." : "No orders yet."}</p>
       ) : (
         <div className="table-scroll">
           <table>

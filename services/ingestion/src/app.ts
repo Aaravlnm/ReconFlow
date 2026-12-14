@@ -94,7 +94,7 @@ export function buildApp(env: Env): BuiltApp {
   registerAuth(app, env, redis);
 
   app.register(refundRoutes);
-  app.register(activityRoutes);
+  app.register(activityRoutes, { redis });
   app.register(
     reviewRoutes(new Set(env.AUTH_USERS.filter((u) => u.role === "admin").map((u) => u.username))),
   );

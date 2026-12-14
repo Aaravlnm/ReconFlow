@@ -35,8 +35,10 @@ export function createOrderController(orderService: OrderService) {
         throw new ValidationError("Invalid query parameters", parsedQuery.error.flatten());
       }
 
-      const orders = await orderService.listOrders(parsedQuery.data);
-      reply.status(200).send({ orders });
+      const { limit } = parsedQuery.data;
+      const rows = await orderService.listOrders({ ...parsedQuery.data, limit: limit + 1 });
+      const orders = rows.slice(0, limit);
+      reply.status(200).send({ orders, nextCursor: rows.length > limit ? orders.at(-1)?.id : null });
     },
   };
 }

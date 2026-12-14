@@ -21,7 +21,7 @@ export class MismatchRepository {
   findRecent(limit: number): Promise<RecentMismatch[]> {
     return prisma.mismatch.findMany({
       take: limit,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       include: {
         paymentEvent: {
           select: {

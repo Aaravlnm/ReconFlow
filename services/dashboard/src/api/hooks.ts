@@ -51,10 +51,14 @@ export function useLedgerEntries(status?: string, limit = 20) {
   });
 }
 
-export function useOrders(limit = 20) {
+export function useOrders(limit = 20, status = "", q = "", cursor?: string) {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (status) params.set("status", status);
+  if (q) params.set("q", q);
+  if (cursor) params.set("cursor", cursor);
   return useQuery({
-    queryKey: ["orders", limit],
-    queryFn: () => apiGet<{ orders: Order[] }>(`/orders?limit=${limit}`),
+    queryKey: ["orders", limit, status, q, cursor],
+    queryFn: () => apiGet<{ orders: Order[]; nextCursor?: string | null }>(`/orders?${params}`),
     refetchInterval: POLL_INTERVAL_MS,
   });
 }

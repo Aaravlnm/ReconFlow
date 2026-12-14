@@ -8,6 +8,7 @@ export interface CreateOrderData {
 export interface ListOrdersFilter {
   status?: OrderStatus;
   limit: number;
+  q?: string;
   cursor?: string;
 }
 
@@ -34,10 +35,20 @@ export class OrderRepository {
 
   list(filter: ListOrdersFilter): Promise<Order[]> {
     return prisma.order.findMany({
-      where: filter.status ? { status: filter.status } : undefined,
+      where: {
+        ...(filter.status ? { status: filter.status } : {}),
+        ...(filter.q
+          ? {
+              OR: [
+                { id: { contains: filter.q.toLowerCase() } },
+                { currency: { contains: filter.q.toUpperCase() } },
+              ],
+            }
+          : {}),
+      },
       take: filter.limit,
       ...(filter.cursor ? { cursor: { id: filter.cursor }, skip: 1 } : {}),
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
   }
 }

@@ -49,7 +49,13 @@ export function orderRoutes(orderService: OrderService) {
           tags: ["orders"],
           summary: "List orders",
           response: {
-            200: { type: "object", properties: { orders: { type: "array", items: orderSchema } } },
+            200: {
+              type: "object",
+              properties: {
+                nextCursor: { type: "string", nullable: true },
+                orders: { type: "array", items: orderSchema },
+              },
+            },
           },
         },
       },

@@ -76,6 +76,8 @@ model Order {
   ledgerEntries LedgerEntry[]
 
   @@index([status])
+  @@index([createdAt, id])
+  @@index([status, createdAt, id])
   @@map("orders")
 }
 
@@ -104,6 +106,7 @@ model PaymentEvent {
 
   @@index([reconciliationState])
   @@index([orderId])
+  @@index([receivedAt])
   @@map("payment_events")
 }
 
@@ -118,6 +121,8 @@ model Mismatch {
   createdAt      DateTime     @default(now())
 
   @@index([reason])
+  @@index([paymentEventId])
+  @@index([createdAt, id])
   @@map("mismatches")
 }
 
@@ -153,6 +158,7 @@ model LedgerEntry {
   @@index([paymentEventId])
   @@index([status])
   @@index([accountType])
+  @@index([orderId])
   @@map("ledger_entries")
 }
 

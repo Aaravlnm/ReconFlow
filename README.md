@@ -288,3 +288,16 @@ Full endpoint list:
 An admin settlement upload can resolve an untouched, open DELAYED_WEBHOOK case when a single successful event agrees with the original unpaid order and a unique settlement row on amount and currency. The settlement must fall between order creation and upload. Conflicting payments, prior settlements, ledger entries, other mismatch reasons or prior review activity leave the case for human review.
 
 The order lock, review revision check, balanced settled entries, payment and order updates, and AUTO_RESOLVE audit entry share one transaction per eligible row. The original mismatch remains visible in case history. Only upload trusted statements. Reopening a review does not reverse a booking.
+
+### Dashboard performance
+
+- `GET /orders?limit=50&status=PAID&q=usd` searches across pages by ID fragment or currency. Pass the returned `nextCursor` as `cursor` with the same filters until it is null. The API supports 1–100 rows per request and sorts by creation time then ID, both descending. Changing filters resets the dashboard to page one. Substring searches can still scan many rows.
+- `GET /stats/activity` shares a 10-second Redis cache across authenticated users in this single-workspace deployment. The key changes at UTC midnight. The chart polls every 30 seconds. The API allows 60 activity reads per user per minute, including cache hits. Login allows 15 attempts per source IP per minute. Both counters expire atomically and return HTTP 429 with Retry-After when exhausted.
+- Apply the Prisma migrations before starting the API. Run `npm run benchmark:orders` against a local PostgreSQL database configured in `.env`. The script uses a temporary table with 100,000 generated orders, 20% CREATED, and repeated timestamps. It measures PostgreSQL execution time for the newest 51 CREATED rows, including the extra row used to detect another page. Each configuration gets two warmups and 20 measured runs.
+
+| Local query plan | Median | p95 |
+| --- | ---: | ---: |
+| Primary key and status indexes | 9.959 ms | 12.703 ms |
+| Added composite index on status, createdAt and id | 0.039 ms | 0.149 ms |
+
+These measurements cover one first-page query. They exclude network, API processing and browser rendering. Hardware, data distribution, concurrent load and PostgreSQL settings affect the results.
