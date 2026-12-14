@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger } from "fastify";
-import { prisma } from "@payrecon/db";
+import { prisma } from "@reconx/db";
 import type { OrderRepository } from "../repositories/order.repository";
 import type { PaymentEventRepository } from "../repositories/payment-event.repository";
 import type { MismatchRepository } from "../repositories/mismatch.repository";

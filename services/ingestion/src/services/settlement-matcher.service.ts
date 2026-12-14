@@ -1,4 +1,4 @@
-import { SettlementMatchStatus } from "@payrecon/shared";
+import { SettlementMatchStatus } from "@reconx/shared";
 
 /**
  * Pure matching logic, deliberately decoupled from Prisma/CSV-parsing so it

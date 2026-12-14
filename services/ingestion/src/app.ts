@@ -5,7 +5,7 @@ import { registerAuth } from "./auth";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { createLogger, createRedisClient, StreamProducer, type RedisClient } from "@payrecon/shared";
+import { createLogger, createRedisClient, StreamProducer, type RedisClient } from "@reconx/shared";
 import type { Env } from "./config/env";
 import { registerErrorHandler } from "./middleware/error-handler";
 import { registerCorrelationId } from "./middleware/correlation-id";

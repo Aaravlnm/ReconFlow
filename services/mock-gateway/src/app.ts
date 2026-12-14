@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { createLogger } from "@payrecon/shared";
+import { createLogger } from "@reconx/shared";
 import type { Env } from "./config/env";
 import { registerErrorHandler } from "./middleware/error-handler";
 import { registerCorrelationId } from "./middleware/correlation-id";

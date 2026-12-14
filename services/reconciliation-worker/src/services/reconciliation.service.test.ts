@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MismatchReason, OrderStatus, PaymentStatus, ReconciliationState } from "@payrecon/shared";
+import { MismatchReason, OrderStatus, PaymentStatus, ReconciliationState } from "@reconx/shared";
 import { reconcile, type ReconcilableOrder, type ReconcilablePaymentEvent } from "./reconciliation.service";
 
 const DELAY_THRESHOLD_MS = 3_600_000; // 1 hour

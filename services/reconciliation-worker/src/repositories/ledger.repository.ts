@@ -1,4 +1,4 @@
-import { Prisma } from "@payrecon/db";
+import { Prisma } from "@reconx/db";
 import type { LedgerEntryDraft } from "../services/ledger.service";
 
 export class LedgerRepository {

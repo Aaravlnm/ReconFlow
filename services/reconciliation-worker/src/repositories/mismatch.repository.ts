@@ -1,4 +1,4 @@
-import { prisma, Prisma } from "@payrecon/db";
+import { prisma, Prisma } from "@reconx/db";
 import type { MismatchDetail } from "../services/reconciliation.service";
 
 export class MismatchRepository {

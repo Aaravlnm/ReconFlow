@@ -1,5 +1,5 @@
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { isAppError } from "@payrecon/shared";
+import { isAppError } from "@reconx/shared";
 
 /**
  * Single place where thrown errors become HTTP responses. AppError subclasses

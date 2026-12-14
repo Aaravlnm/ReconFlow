@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { ValidationError } from "@payrecon/shared";
+import { ValidationError } from "@reconx/shared";
 import { listSettlementBatchesQuerySchema, settlementBatchIdParamSchema } from "../schemas/settlement.schema";
 import type { SettlementService } from "../services/settlement.service";
 

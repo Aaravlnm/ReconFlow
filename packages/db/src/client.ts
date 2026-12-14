@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 
 declare global {
   // eslint-disable-next-line no-var
-  var __payreconPrisma: PrismaClient | undefined;
+  var __reconxPrisma: PrismaClient | undefined;
 }
 
 /**
@@ -10,10 +10,10 @@ declare global {
  * hot-reloading (tsx watch) doesn't exhaust the Postgres connection limit on
  * free-tier Neon/Supabase, which caps concurrent connections aggressively.
  */
-export const prisma = globalThis.__payreconPrisma ?? new PrismaClient();
+export const prisma = globalThis.__reconxPrisma ?? new PrismaClient();
 
 if (process.env.NODE_ENV !== "production") {
-  globalThis.__payreconPrisma = prisma;
+  globalThis.__reconxPrisma = prisma;
 }
 
 export async function disconnectPrisma(): Promise<void> {

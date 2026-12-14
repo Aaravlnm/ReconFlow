@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { prisma, disconnectPrisma } from "@payrecon/db";
-import { OrderStatus, PaymentStatus, ReconciliationState, MismatchReason } from "@payrecon/shared";
+import { prisma, disconnectPrisma } from "@reconx/db";
+import { OrderStatus, PaymentStatus, ReconciliationState, MismatchReason } from "@reconx/shared";
 import { OrderRepository } from "../../src/repositories/order.repository";
 import { PaymentEventRepository } from "../../src/repositories/payment-event.repository";
 import { MismatchRepository } from "../../src/repositories/mismatch.repository";

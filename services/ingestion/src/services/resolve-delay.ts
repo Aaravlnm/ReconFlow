@@ -1,4 +1,4 @@
-import { prisma, type SettlementRecord } from "@payrecon/db";
+import { prisma, type SettlementRecord } from "@reconx/db";
 
 // Called only for a single occurrence of this gateway ID in the upload.
 export async function resolveDelay(record: SettlementRecord, actor: string) {

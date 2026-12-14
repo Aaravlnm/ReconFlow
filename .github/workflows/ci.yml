@@ -21,13 +21,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: payrecon
-          POSTGRES_PASSWORD: payrecon
-          POSTGRES_DB: payrecon
+          POSTGRES_USER: reconx
+          POSTGRES_PASSWORD: reconx
+          POSTGRES_DB: reconx
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U payrecon"
+          --health-cmd "pg_isready -U reconx"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -44,7 +44,7 @@ jobs:
 
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://payrecon:payrecon@localhost:5432/payrecon
+      DATABASE_URL: postgresql://reconx:reconx@localhost:5432/reconx
       REDIS_URL: redis://localhost:6379
       WEBHOOK_HMAC_SECRET: ci-test-secret-not-for-production-use
 

@@ -1,7 +1,7 @@
-import { loadDotEnv } from "@payrecon/shared";
+import { loadDotEnv } from "@reconx/shared";
 loadDotEnv();
 
-import { disconnectPrisma } from "@payrecon/db";
+import { disconnectPrisma } from "@reconx/db";
 import { getEnv } from "./config/env";
 import { buildApp } from "./app";
 

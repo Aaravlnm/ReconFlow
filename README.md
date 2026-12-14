@@ -1,14 +1,14 @@
-# ReconFlow
+# ReconX
 
 Maintained by [Aarav](https://github.com/Aaravlnm) · TypeScript · React · Fastify · PostgreSQL · Redis
 
-ReconFlow compares payment notifications with orders and bank settlement files. Operators can inspect mismatches and check whether ledger entries balance.
+ReconX compares payment notifications with orders and bank settlement files. Operators can inspect mismatches and check whether ledger entries balance.
 
 [Try the demo without signing in](https://reconflow-aaravlnm-2kki.onrender.com/?demo=1) · [Architecture walkthrough](docs/architecture.md) · [Local setup](#setup) · [Benchmark](#dashboard-performance)
 
 Explore 90 synthetic orders in a read-only dashboard. The demo runs in the browser without a workspace account or access to the server’s transaction data. Render may take a minute to wake up.
 
-![ReconFlow overview with payment volume, match rate and recent orders](docs/images/overview.png)
+![ReconX overview with payment volume, match rate and recent orders](docs/images/overview.png)
 
 [Workspace sign-in](https://reconflow-aaravlnm-2kki.onrender.com/)
 
@@ -28,7 +28,7 @@ Explore 90 synthetic orders in a read-only dashboard. The demo runs in the brows
 3. Inspect **Mismatches** to review event details and case history. Admins can upload settlement files and inspect automatic decisions in **Audit log**.
 4. Use **Export CSV** on Orders, Ledger or Mismatches to download the visible rows, up to 50 at a time. Exports include full IDs, UTC timestamps, amounts in minor units and currency codes.
 
-## ReconFlow development
+## ReconX development
 
 Aarav maintains the dashboard, role-based access, refund workflows, case reviews and settlement-backed resolution in this repository. The [order benchmark](#dashboard-performance) includes a reproducible query and its local measurements.
 
@@ -114,7 +114,7 @@ flowchart LR
 | Cache/queue/locks | Redis (ioredis) | One dependency covers idempotency (SETNX), the queue (Streams), and distributed locks (SET NX PX) — see below on why not Kafka |
 | Queue | Redis Streams | Consumer groups give at-least-once delivery + per-consumer pending-entry tracking without a second piece of infrastructure. Upstash Kafka would mean a second free-tier account and stricter message caps for no capability this project actually needs |
 | Validation | Zod | Runtime validation with inferred static types, one schema for both |
-| Bundling | esbuild | Internal packages (`@payrecon/shared`, `@payrecon/db`) ship raw TypeScript with no build step, for zero-friction local dev via `tsx`. esbuild inlines that source into a single file for the Docker production build — see Design Decisions |
+| Bundling | esbuild | Internal packages (`@reconx/shared`, `@reconx/db`) ship raw TypeScript with no build step, for zero-friction local dev via `tsx`. esbuild inlines that source into a single file for the Docker production build — see Design Decisions |
 | Tests | Vitest | Faster startup than Jest, native TS/ESM, Jest-compatible API |
 | Frontend | React + Vite + TypeScript, TanStack Query, react-router-dom | A small operator dashboard, not a customer-facing app — Vite's dev-server speed and zero-config TS matter more here than a metaframework. TanStack Query polls every 2-3s rather than pushing over SSE/WebSockets: this system already has multi-second inherent latency (mock-gateway's simulated delay, retry backoff), so push buys no visible responsiveness for the cost of a second protocol and its own connection-lifecycle bugs |
 | CSV parsing | csv-parse | Settlement-file ingestion — a well-known, well-typed library beats hand-rolling quote/escape/CRLF handling for a feature meant to demonstrate real-world reconciliation, not parser trivia |
@@ -133,6 +133,10 @@ services/
 ```
 
 Each service follows the same layered structure: `routes → controllers → services → repositories`, with a `buildApp(env)` composition root (see `services/*/src/app.ts`) that constructs every dependency once and threads it through closures — nothing reaches for a module-level singleton, which is what makes the integration tests able to spin up a fully wired app against a real test database.
+
+### Upgrading an existing installation
+
+New local Compose projects use the `reconx` database and volume names. Back up an existing database before switching. Retain the previous Compose configuration for access to its data until you migrate it. Set `REDIS_NAMESPACE` consistently on ingestion and worker processes to reuse an existing stream. The hosted demo keeps its original Redis namespace. The gateway and ingestion API now use the `x-reconx-signature` webhook header and should be upgraded together.
 
 ## Deploy on Render
 
@@ -208,7 +212,7 @@ Try a settlement upload (the second, bank-statement-side reconciliation):
 ```bash
 # --silent suppresses npm's own banner lines, which would otherwise get
 # written into the redirected file ahead of the real CSV header
-npm run --silent settlement:demo-csv --workspace=@payrecon/db > settlement.csv
+npm run --silent settlement:demo-csv --workspace=@reconx/db > settlement.csv
 curl -H "Authorization: Bearer $TOKEN" -F "file=@settlement.csv;type=text/csv" http://localhost:3000/settlements
 ```
 
@@ -250,7 +254,7 @@ A DB-level unique constraint on `gatewayEventId` backs this up for the case wher
 Redis Streams consumer groups already guarantee each message is delivered to one consumer at a time, which should make locking redundant — but two things can still cause double-processing: `XCLAIM`/`XAUTOCLAIM` reassigning a message to a different consumer while the original is still mid-flight, or the retry scheduler (see below) re-publishing a message while an earlier attempt hasn't finished. `DistributedLock` (`SET key token PX ttl NX`, release via a compare-and-delete Lua script) closes that gap cheaply. It's insurance, not the primary concurrency-control mechanism.
 
 ### Retry strategy
-Redis Streams has no native per-message delay — there's no way to say "redeliver this specific message in 8 seconds." Instead of leaving failed messages unacked in the stream's pending-entries list (which only supports a single idle-time threshold via `XCLAIM`, not independent per-message backoff), failures are acked immediately and the payment-event id is written into a Redis **sorted set** (`payrecon:retry-schedule`) with score = ready-at timestamp, computed via exponential backoff with jitter. A poller loop re-publishes due entries back onto the main stream. This gives every message its own independent backoff curve. After `RECONCILIATION_MAX_ATTEMPTS`, the event is written to `dead_letter_events` and marked `DEAD_LETTERED` instead of being rescheduled again.
+Redis Streams has no native per-message delay — there's no way to say "redeliver this specific message in 8 seconds." Instead of leaving failed messages unacked in the stream's pending-entries list (which only supports a single idle-time threshold via `XCLAIM`, not independent per-message backoff), failures are acked immediately and the payment-event id is written into a Redis **sorted set** (`reconx:retry-schedule`) with score = ready-at timestamp, computed via exponential backoff with jitter. A poller loop re-publishes due entries back onto the main stream. This gives every message its own independent backoff curve. After `RECONCILIATION_MAX_ATTEMPTS`, the event is written to `dead_letter_events` and marked `DEAD_LETTERED` instead of being rescheduled again.
 
 ### Reconciliation states
 `PENDING` / `MATCHED` / `MISMATCHED` come out of the pure `reconcile()` function (`services/reconciliation-worker/src/services/reconciliation.service.ts`) — it never touches the database and is exhaustively unit tested. `FAILED` and `DEAD_LETTERED`, by contrast, are set by the *orchestration* layer (`StreamConsumer`) when processing itself throws (a DB outage, say) — they describe a failure to reach a verdict, not a business-level mismatch.
@@ -290,7 +294,7 @@ Per-record matching (`matchSettlementRecord`) is, again, a pure function: `MATCH
 `services/dashboard` calls ingestion and mock-gateway directly from the browser rather than through a backend-for-frontend — there's no aggregation or auth logic that would justify one. Both services register `@fastify/cors` scoped to a `DASHBOARD_ORIGIN` env var (default `http://localhost:5173`); mock-gateway needs it too, not just ingestion, since the Orders page's "trigger payment" action calls it directly. Data refreshes via TanStack Query polling every 2-3 seconds rather than a push channel (SSE/WebSockets) — see the Tech stack table for why push wasn't worth the added protocol and connection-lifecycle surface here.
 
 ### Why esbuild for the Docker build, but not for local dev
-`@payrecon/shared` and `@payrecon/db` intentionally have no build step of their own (`package.json` `main` points straight at `src/index.ts`) — `tsx` executes TypeScript directly via the workspace's `node_modules` symlinks, so editing shared code hot-reloads consuming services with zero rebuild latency. Plain `node` in a production container can't do that (it can't parse `.ts`), so the Docker build stage bundles each service with esbuild instead, which inlines the internal packages' TypeScript source directly into one file. True npm packages that read their own files off disk at runtime — Prisma's native query engine, `@fastify/swagger-ui`'s bundled UI assets — are kept external from the bundle and supplied via a separate production-only `npm ci --omit=dev`, since bundling would silently break their `__dirname`-relative file access (see the comments in `services/ingestion/Dockerfile`).
+`@reconx/shared` and `@reconx/db` intentionally have no build step of their own (`package.json` `main` points straight at `src/index.ts`) — `tsx` executes TypeScript directly via the workspace's `node_modules` symlinks, so editing shared code hot-reloads consuming services with zero rebuild latency. Plain `node` in a production container can't do that (it can't parse `.ts`), so the Docker build stage bundles each service with esbuild instead, which inlines the internal packages' TypeScript source directly into one file. True npm packages that read their own files off disk at runtime — Prisma's native query engine, `@fastify/swagger-ui`'s bundled UI assets — are kept external from the bundle and supplied via a separate production-only `npm ci --omit=dev`, since bundling would silently break their `__dirname`-relative file access (see the comments in `services/ingestion/Dockerfile`).
 
 ## API documentation
 
@@ -332,4 +336,4 @@ These measurements cover one first-page query. They exclude network, API process
 
 ## License
 
-ReconFlow builds on PayRecon. The original code and ReconFlow modifications are distributed under the [MIT License](LICENSE).
+ReconX extends an MIT-licensed payment reconciliation engine. The original code and ReconX modifications are distributed under the [MIT License](LICENSE).

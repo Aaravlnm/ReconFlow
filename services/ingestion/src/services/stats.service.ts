@@ -1,4 +1,4 @@
-import { ReconciliationState } from "@payrecon/shared";
+import { ReconciliationState } from "@reconx/shared";
 import type { MismatchRepository, RecentMismatch } from "../repositories/mismatch.repository";
 import type { PaymentEventRepository } from "../repositories/payment-event.repository";
 

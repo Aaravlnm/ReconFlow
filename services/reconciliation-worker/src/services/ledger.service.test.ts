@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LedgerAccountType, LedgerDirection, OrderStatus } from "@payrecon/shared";
+import { LedgerAccountType, LedgerDirection, OrderStatus } from "@reconx/shared";
 import { createLedgerEntries } from "./ledger.service";
 
 describe("createLedgerEntries", () => {

@@ -1,8 +1,8 @@
-import { loadDotEnv } from "@payrecon/shared";
+import { loadDotEnv } from "@reconx/shared";
 loadDotEnv();
 
-import { disconnectPrisma } from "@payrecon/db";
-import { createLogger, createRedisClient, type RedisClient } from "@payrecon/shared";
+import { disconnectPrisma } from "@reconx/db";
+import { createLogger, createRedisClient, type RedisClient } from "@reconx/shared";
 import type { FastifyBaseLogger } from "fastify";
 import { getEnv } from "./config/env";
 import { buildHealthServer } from "./health-server";

@@ -1,4 +1,4 @@
-import { PaymentStatus } from "@payrecon/shared";
+import { PaymentStatus } from "@reconx/shared";
 
 export interface OutcomeRates {
   FAILURE_RATE: number;

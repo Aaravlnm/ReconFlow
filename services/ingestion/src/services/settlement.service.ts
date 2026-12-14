@@ -6,8 +6,8 @@ import {
   SettlementBatchStatus,
   SettlementMatchStatus,
   ValidationError,
-} from "@payrecon/shared";
-import type { SettlementBatch } from "@payrecon/db";
+} from "@reconx/shared";
+import type { SettlementBatch } from "@reconx/db";
 import type { PaymentEventRepository } from "../repositories/payment-event.repository";
 import type { LedgerRepository } from "../repositories/ledger.repository";
 import type { SettlementBatchWithRecords, SettlementRepository } from "../repositories/settlement.repository";

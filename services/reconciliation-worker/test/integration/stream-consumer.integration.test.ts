@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
-import { prisma, disconnectPrisma } from "@payrecon/db";
-import { createRedisClient, StreamProducer, PaymentStatus, ReconciliationState, type RedisClient } from "@payrecon/shared";
+import { prisma, disconnectPrisma } from "@reconx/db";
+import { createRedisClient, StreamProducer, PaymentStatus, ReconciliationState, type RedisClient } from "@reconx/shared";
 import { getEnv } from "../../src/config/env";
 import { StreamConsumer } from "../../src/consumer/stream-consumer";
 import { ReconciliationRunner } from "../../src/services/reconciliation-runner.service";

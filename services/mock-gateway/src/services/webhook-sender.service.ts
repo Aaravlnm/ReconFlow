@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger } from "fastify";
-import { signPayload, type WebhookPayload } from "@payrecon/shared";
+import { signPayload, type WebhookPayload } from "@reconx/shared";
 import { backoffMs, sleep } from "../lib/delay";
 
 export interface WebhookSenderOptions {
@@ -30,7 +30,7 @@ export class WebhookSender {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-payrecon-signature": signature,
+            "x-reconx-signature": signature,
           },
           body,
         });

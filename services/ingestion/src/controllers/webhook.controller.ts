@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { ValidationError } from "@payrecon/shared";
+import { ValidationError } from "@reconx/shared";
 import type { WebhookService } from "../services/webhook.service";
 
 export function createWebhookController(webhookService: WebhookService) {
@@ -9,7 +9,7 @@ export function createWebhookController(webhookService: WebhookService) {
         throw new ValidationError("Expected raw request body");
       }
 
-      const signature = request.headers["x-payrecon-signature"];
+      const signature = request.headers["x-reconx-signature"];
       const signatureHeader = Array.isArray(signature) ? signature[0] : signature;
 
       const result = await webhookService.processWebhook(request.body, signatureHeader);

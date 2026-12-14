@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
-import { prisma } from "@payrecon/db";
-import type { RedisClient } from "@payrecon/shared";
+import { prisma } from "@reconx/db";
+import type { RedisClient } from "@reconx/shared";
 
 export function healthRoutes(redis: RedisClient) {
   return async function routes(app: FastifyInstance): Promise<void> {

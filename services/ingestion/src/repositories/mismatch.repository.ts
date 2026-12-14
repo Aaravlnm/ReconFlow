@@ -1,4 +1,4 @@
-import { prisma } from "@payrecon/db";
+import { prisma } from "@reconx/db";
 
 export interface RecentMismatch {
   reviewStatus: string;

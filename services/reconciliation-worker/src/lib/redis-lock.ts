@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { RedisClient } from "@payrecon/shared";
+import type { RedisClient } from "@reconx/shared";
 
 // Compare-and-delete so a worker can never release a lock it doesn't own
 // anymore (e.g. its TTL expired and a different worker already re-acquired

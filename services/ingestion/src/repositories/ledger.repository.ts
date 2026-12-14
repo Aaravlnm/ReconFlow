@@ -1,4 +1,4 @@
-import { prisma, type LedgerEntry, type LedgerEntryStatus } from "@payrecon/db";
+import { prisma, type LedgerEntry, type LedgerEntryStatus } from "@reconx/db";
 
 export interface ListLedgerEntriesFilter {
   status?: LedgerEntryStatus;

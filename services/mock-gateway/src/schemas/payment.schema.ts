@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { currencySchema } from "@payrecon/shared";
+import { currencySchema } from "@reconx/shared";
 
 export const simulatePaymentSchema = z.object({
   orderId: z.string().uuid(),

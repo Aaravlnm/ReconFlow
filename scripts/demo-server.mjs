@@ -62,6 +62,8 @@ function start(file, vars) {
     stdio: "inherit",
     env: {
       PATH: process.env.PATH,
+      // Preserve the deployed stream, scheduled retries and locks through the rename.
+      REDIS_NAMESPACE: process.env.REDIS_NAMESPACE || (process.env.RENDER === "true" ? "payrecon" : "reconx"),
       NODE_ENV: "production",
       LOG_LEVEL: "warn",
       DASHBOARD_ORIGIN: "https://" + (process.env.RENDER_EXTERNAL_HOSTNAME || "localhost"),

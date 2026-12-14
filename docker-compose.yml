@@ -1,28 +1,28 @@
-name: payrecon
+name: reconx
 
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: payrecon-postgres
+    container_name: reconx-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: payrecon
-      POSTGRES_PASSWORD: payrecon
-      POSTGRES_DB: payrecon
+      POSTGRES_USER: reconx
+      POSTGRES_PASSWORD: reconx
+      POSTGRES_DB: reconx
     ports:
       # Host port 5433 (not 5432) to avoid clashing with any other local Postgres.
       - "5433:5432"
     volumes:
-      - payrecon-postgres-data:/var/lib/postgresql/data
+      - reconx-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U payrecon"]
+      test: ["CMD-SHELL", "pg_isready -U reconx"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   redis:
     image: redis:7-alpine
-    container_name: payrecon-redis
+    container_name: reconx-redis
     restart: unless-stopped
     ports:
       - "6380:6379"
@@ -36,7 +36,7 @@ services:
     build:
       context: .
       dockerfile: services/mock-gateway/Dockerfile
-    container_name: payrecon-mock-gateway
+    container_name: reconx-mock-gateway
     restart: unless-stopped
     env_file: .env
     environment:
@@ -57,14 +57,14 @@ services:
     build:
       context: .
       dockerfile: services/ingestion/Dockerfile
-    container_name: payrecon-ingestion
+    container_name: reconx-ingestion
     restart: unless-stopped
     env_file: .env
     environment:
       NODE_ENV: production
       INGESTION_PORT: 3000
       INGESTION_HOST: 0.0.0.0
-      DATABASE_URL: postgresql://payrecon:payrecon@postgres:5432/payrecon
+      DATABASE_URL: postgresql://reconx:reconx@postgres:5432/reconx
       REDIS_URL: redis://redis:6379
     ports:
       - "3000:3000"
@@ -84,14 +84,14 @@ services:
     build:
       context: .
       dockerfile: services/reconciliation-worker/Dockerfile
-    container_name: payrecon-reconciliation-worker
+    container_name: reconx-reconciliation-worker
     restart: unless-stopped
     env_file: .env
     environment:
       NODE_ENV: production
       WORKER_HEALTH_PORT: 4100
       WORKER_HEALTH_HOST: 0.0.0.0
-      DATABASE_URL: postgresql://payrecon:payrecon@postgres:5432/payrecon
+      DATABASE_URL: postgresql://reconx:reconx@postgres:5432/reconx
       REDIS_URL: redis://redis:6379
     ports:
       - "4100:4100"
@@ -111,7 +111,7 @@ services:
         # the compose network. See services/dashboard/Dockerfile.
         VITE_API_BASE_URL: http://localhost:3000
         VITE_GATEWAY_BASE_URL: http://localhost:4000
-    container_name: payrecon-dashboard
+    container_name: reconx-dashboard
     restart: unless-stopped
     ports:
       - "5173:80"
@@ -120,4 +120,4 @@ services:
         condition: service_healthy
 
 volumes:
-  payrecon-postgres-data:
+  reconx-postgres-data:

@@ -1,4 +1,4 @@
-import { MismatchReason, OrderStatus, PaymentStatus, ReconciliationState } from "@payrecon/shared";
+import { MismatchReason, OrderStatus, PaymentStatus, ReconciliationState } from "@reconx/shared";
 
 /**
  * Pure business logic, deliberately decoupled from Prisma/Redis so it can be

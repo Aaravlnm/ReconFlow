@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { prisma, disconnectPrisma } from "@payrecon/db";
-import type { RedisClient } from "@payrecon/shared";
+import { prisma, disconnectPrisma } from "@reconx/db";
+import type { RedisClient } from "@reconx/shared";
 import { getEnv } from "../../src/config/env";
 import { buildApp } from "../../src/app";
 
@@ -46,7 +46,7 @@ describe("settlement upload (integration)", () => {
 
   /** Hand-builds a multipart/form-data body — no client library needed for one file field. */
   function buildMultipartUpload(filename: string, csvContent: string) {
-    const boundary = `----payrecon-test-${randomUUID()}`;
+    const boundary = `----reconx-test-${randomUUID()}`;
     const payload =
       `--${boundary}\r\n` +
       `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +

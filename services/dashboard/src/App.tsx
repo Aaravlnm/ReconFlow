@@ -54,7 +54,7 @@ export default function App() {
       <span className="logo">
         <Layers size={23} />
       </span>
-      ReconFlow
+      ReconX
     </h1>
   );
   const theme = (
@@ -173,7 +173,7 @@ export default function App() {
           {theme}
           <div className="loginBox">
             {brand}
-            <h2>Explore ReconFlow</h2>
+            <h2>Explore ReconX</h2>
             <p>Follow 90 sample orders through the dashboard. No account needed.</p>
             <a className="demo-link" href="/?demo=1">
               Explore live demo <ArrowRight size={18} />

@@ -1,6 +1,6 @@
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
-import { prisma } from "@payrecon/db";
-import type { RedisClient } from "@payrecon/shared";
+import { prisma } from "@reconx/db";
+import type { RedisClient } from "@reconx/shared";
 
 export interface HealthServerOptions {
   redis: RedisClient;

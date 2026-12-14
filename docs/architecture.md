@@ -1,4 +1,4 @@
-# ReconFlow architecture
+# ReconX architecture
 
 The [service diagram](../README.md#architecture) shows the logical components. The Render demo runs them on one instance. PostgreSQL holds the financial records. Redis handles delivery, sessions, retry scheduling and short-lived activity summaries.
 

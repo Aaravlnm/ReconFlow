@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { prisma } from "@payrecon/db";
+import { prisma } from "@reconx/db";
 import { z } from "zod";
 
 const change = z

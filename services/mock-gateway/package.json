@@ -1,5 +1,5 @@
 {
-  "name": "@payrecon/mock-gateway",
+  "name": "@reconx/mock-gateway",
   "version": "0.1.0",
   "private": true,
   "main": "dist/server.js",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@fastify/cors": "^11.3.0",
-    "@payrecon/shared": "*",
+    "@reconx/shared": "*",
     "fastify": "^5.1.0"
   },
   "devDependencies": {

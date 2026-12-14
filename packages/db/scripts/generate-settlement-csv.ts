@@ -5,7 +5,7 @@
  * of rows so all three SettlementMatchStatus outcomes (MATCHED,
  * AMOUNT_MISMATCH, UNMATCHED) show up in one generated file.
  *
- * Usage: npm run settlement:demo-csv --workspace=@payrecon/db > settlement.csv
+ * Usage: npm run settlement:demo-csv --workspace=@reconx/db > settlement.csv
  */
 import { randomUUID } from "node:crypto";
 import { prisma, disconnectPrisma } from "../src";

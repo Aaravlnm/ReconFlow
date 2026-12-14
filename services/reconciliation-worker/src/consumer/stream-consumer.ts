@@ -1,11 +1,12 @@
 import os from "node:os";
 import type { FastifyBaseLogger } from "fastify";
 import {
+  REDIS_NAMESPACE,
   PAYMENT_EVENTS_STREAM,
   RECONCILIATION_CONSUMER_GROUP,
   type PaymentEventStreamMessage,
   type RedisClient,
-} from "@payrecon/shared";
+} from "@reconx/shared";
 import { DistributedLock } from "../lib/redis-lock";
 import { RetrySchedule } from "../lib/retry-schedule";
 import { computeBackoffMs } from "../lib/backoff";
@@ -119,7 +120,7 @@ export class StreamConsumer {
     }
 
     const message = JSON.parse(raw) as PaymentEventStreamMessage;
-    const lockKey = `payrecon:lock:payment-event:${message.paymentEventId}`;
+    const lockKey = `${REDIS_NAMESPACE}:lock:payment-event:${message.paymentEventId}`;
     const token = await this.lock.acquire(lockKey, this.options.lockTtlMs);
 
     if (!token) {

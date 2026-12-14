@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SettlementMatchStatus } from "@payrecon/shared";
+import { SettlementMatchStatus } from "@reconx/shared";
 import { matchSettlementRecord } from "./settlement-matcher.service";
 
 describe("matchSettlementRecord", () => {

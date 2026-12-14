@@ -3,8 +3,8 @@ import {
   type SettlementBatch,
   type SettlementBatchStatus,
   type SettlementRecord,
-} from "@payrecon/db";
-import type { SettlementMatchStatus } from "@payrecon/shared";
+} from "@reconx/db";
+import type { SettlementMatchStatus } from "@reconx/shared";
 
 export interface CreateSettlementRecordData {
   settlementBatchId: string;

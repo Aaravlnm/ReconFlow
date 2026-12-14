@@ -1,4 +1,4 @@
-import { loadDotEnv } from "@payrecon/shared";
+import { loadDotEnv } from "@reconx/shared";
 loadDotEnv();
 
 import { hashSync } from "bcryptjs";

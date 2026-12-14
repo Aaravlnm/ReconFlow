@@ -1,5 +1,5 @@
-import { prisma, Prisma, type PaymentEvent } from "@payrecon/db";
-import type { WebhookPayload } from "@payrecon/shared";
+import { prisma, Prisma, type PaymentEvent } from "@reconx/db";
+import type { WebhookPayload } from "@reconx/shared";
 
 export interface ReconciliationStateCount {
   reconciliationState: string;

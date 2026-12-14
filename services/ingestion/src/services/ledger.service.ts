@@ -1,4 +1,4 @@
-import type { LedgerEntry } from "@payrecon/db";
+import type { LedgerEntry } from "@reconx/db";
 import type { LedgerRepository, ListLedgerEntriesFilter } from "../repositories/ledger.repository";
 
 export interface AccountBalance {

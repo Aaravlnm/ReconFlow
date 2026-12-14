@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { loadEnv } from "@payrecon/shared";
+import { loadEnv } from "@reconx/shared";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),

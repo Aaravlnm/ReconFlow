@@ -1,5 +1,5 @@
 {
-  "name": "@payrecon/reconciliation-worker",
+  "name": "@reconx/reconciliation-worker",
   "version": "0.1.0",
   "private": true,
   "main": "dist/index.js",
@@ -11,8 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@payrecon/db": "*",
-    "@payrecon/shared": "*",
+    "@reconx/db": "*",
+    "@reconx/shared": "*",
     "fastify": "^5.1.0"
   },
   "devDependencies": {

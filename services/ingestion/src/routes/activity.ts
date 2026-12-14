@@ -1,6 +1,6 @@
 import { limited } from "../rate-limit";
-import type { RedisClient } from "@payrecon/shared";
-import { prisma } from "@payrecon/db";
+import type { RedisClient } from "@reconx/shared";
+import { prisma } from "@reconx/db";
 import type { FastifyInstance } from "fastify";
 
 type Day = { day: string; currency: string; payments: number; refunds: number };

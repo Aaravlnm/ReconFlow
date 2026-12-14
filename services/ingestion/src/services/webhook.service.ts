@@ -5,7 +5,7 @@ import {
   webhookPayloadSchema,
   type StreamProducer,
   type WebhookPayload,
-} from "@payrecon/shared";
+} from "@reconx/shared";
 import type { OrderRepository } from "../repositories/order.repository";
 import type { PaymentEventRepository } from "../repositories/payment-event.repository";
 import type { IdempotencyService } from "./idempotency.service";

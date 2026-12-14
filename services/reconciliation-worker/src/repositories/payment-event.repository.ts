@@ -1,5 +1,5 @@
-import { prisma, type PaymentEvent } from "@payrecon/db";
-import type { ReconciliationState } from "@payrecon/shared";
+import { prisma, type PaymentEvent } from "@reconx/db";
+import type { ReconciliationState } from "@reconx/shared";
 
 export class PaymentEventRepository {
   findById(id: string): Promise<PaymentEvent | null> {

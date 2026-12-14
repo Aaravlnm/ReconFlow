@@ -3,7 +3,7 @@ import jwt from "@fastify/jwt";
 import { compare } from "bcryptjs";
 import { createHash, randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import type { RedisClient } from "@payrecon/shared";
+import type { RedisClient } from "@reconx/shared";
 import { z } from "zod";
 import type { Env } from "./config/env";
 

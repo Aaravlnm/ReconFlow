@@ -1,6 +1,6 @@
-import type { RedisClient } from "@payrecon/shared";
+import { REDIS_NAMESPACE, type RedisClient } from "@reconx/shared";
 
-const KEY_PREFIX = "payrecon:idem:webhook:";
+const KEY_PREFIX = REDIS_NAMESPACE + ":idem:webhook:";
 
 /**
  * Fast-path duplicate detection via Redis SETNX + TTL. This is intentionally

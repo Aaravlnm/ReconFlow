@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { ValidationError } from "@payrecon/shared";
+import { ValidationError } from "@reconx/shared";
 import { simulatePaymentSchema } from "../schemas/payment.schema";
 import type { SimulationService } from "../services/simulation.service";
 

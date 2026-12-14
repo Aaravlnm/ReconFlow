@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyBaseLogger } from "fastify";
-import type { WebhookPayload } from "@payrecon/shared";
+import type { WebhookPayload } from "@reconx/shared";
 import type { Env } from "../config/env";
 import { randomDelayMs } from "../lib/delay";
 import { decideOutcome } from "./outcome.service";

@@ -15,7 +15,7 @@ FROM deps AS build
 WORKDIR /app
 COPY . .
 RUN npm run db:generate
-RUN npm run build --workspace=@payrecon/reconciliation-worker
+RUN npm run build --workspace=@reconx/reconciliation-worker
 
 # See services/ingestion/Dockerfile for why this is a separate install
 # rather than a prune of `deps` — supplies @prisma/client's native query
@@ -37,9 +37,9 @@ FROM node:20-alpine AS runtime
 RUN apk add --no-cache openssl
 WORKDIR /app
 ENV NODE_ENV=production
-RUN addgroup -S payrecon && adduser -S payrecon -G payrecon
+RUN addgroup -S reconx && adduser -S reconx -G reconx
 COPY --from=build /app/services/reconciliation-worker/dist/index.js ./index.js
 COPY --from=prod-deps /app/node_modules ./node_modules
-USER payrecon
+USER reconx
 EXPOSE 4100
 CMD ["node", "index.js"]

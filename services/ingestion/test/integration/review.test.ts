@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, expect, it } from "vitest";
-import { prisma, disconnectPrisma } from "@payrecon/db";
+import { prisma, disconnectPrisma } from "@reconx/db";
 import { buildApp } from "../../src/app";
 import { getEnv } from "../../src/config/env";
 

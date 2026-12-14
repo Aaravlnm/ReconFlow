@@ -28,7 +28,7 @@ export function ExportCsv<T>({
     const url = URL.createObjectURL(new Blob(["\uFEFF", data], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "reconflow-" + name + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+    link.download = "ReconX-" + name + "-" + new Date().toISOString().slice(0, 10) + ".csv";
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

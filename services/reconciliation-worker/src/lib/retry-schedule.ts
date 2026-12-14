@@ -1,6 +1,6 @@
-import type { RedisClient } from "@payrecon/shared";
+import { REDIS_NAMESPACE, type RedisClient } from "@reconx/shared";
 
-const RETRY_SCHEDULE_KEY = "payrecon:retry-schedule";
+const RETRY_SCHEDULE_KEY = REDIS_NAMESPACE + ":retry-schedule";
 
 /**
  * Redis Streams has no native per-message delay, so retries are scheduled

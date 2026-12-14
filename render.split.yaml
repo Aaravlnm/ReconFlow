@@ -1,5 +1,5 @@
 services:
-  - name: payrecon-ingestion
+  - name: reconx-ingestion
     type: web
     runtime: docker
     plan: free
@@ -38,7 +38,7 @@ services:
       - key: DASHBOARD_ORIGIN
         value: http://localhost:5173
 
-  - name: payrecon-mock-gateway
+  - name: reconx-mock-gateway
     type: web
     runtime: docker
     plan: free
@@ -61,7 +61,7 @@ services:
       # simpler than composing fromService host+port with a literal path
       # suffix, and the extra public-internet hop is irrelevant at this scale.
       - key: INGESTION_WEBHOOK_URL
-        value: https://payrecon-ingestion.onrender.com/webhooks/payments
+        value: https://reconx-ingestion.onrender.com/webhooks/payments
       - key: WEBHOOK_HMAC_SECRET
         sync: false
       - key: MIN_DELAY_MS
@@ -79,7 +79,7 @@ services:
       - key: DASHBOARD_ORIGIN
         value: http://localhost:5173
 
-  - name: payrecon-worker
+  - name: reconx-worker
     type: web
     runtime: docker
     plan: free

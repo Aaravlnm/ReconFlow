@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { PaymentEventRepository } from "../src/repositories/payment-event.repository";
 const findMany = vi.hoisted(() => vi.fn());
-vi.mock("@payrecon/db", () => ({ prisma: { paymentEvent: { findMany } } }));
+vi.mock("@reconx/db", () => ({ prisma: { paymentEvent: { findMany } } }));
 
 it("groups 10,000 unique IDs into 20 reads and leaves missing events absent", async () => {
   const ids = Array.from({ length: 10000 }, (_, i) => String(i));

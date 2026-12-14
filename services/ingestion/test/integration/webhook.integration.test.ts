@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
-import { prisma, disconnectPrisma } from "@payrecon/db";
-import { signPayload, PAYMENT_EVENTS_STREAM, type RedisClient } from "@payrecon/shared";
+import { prisma, disconnectPrisma } from "@reconx/db";
+import { signPayload, PAYMENT_EVENTS_STREAM, type RedisClient } from "@reconx/shared";
 import { getEnv } from "../../src/config/env";
 import { buildApp } from "../../src/app";
 
@@ -68,7 +68,7 @@ describe("webhook ingestion (integration)", () => {
     const response = await app.inject({
       method: "POST",
       url: "/webhooks/payments",
-      headers: { "content-type": "application/json", "x-payrecon-signature": sign(payload) },
+      headers: { "content-type": "application/json", "x-reconx-signature": sign(payload) },
       payload,
     });
 
@@ -98,7 +98,7 @@ describe("webhook ingestion (integration)", () => {
     const first = await app.inject({
       method: "POST",
       url: "/webhooks/payments",
-      headers: { "content-type": "application/json", "x-payrecon-signature": signature },
+      headers: { "content-type": "application/json", "x-reconx-signature": signature },
       payload,
     });
     expect(first.json()).toMatchObject({ status: "accepted" });
@@ -108,7 +108,7 @@ describe("webhook ingestion (integration)", () => {
     const second = await app.inject({
       method: "POST",
       url: "/webhooks/payments",
-      headers: { "content-type": "application/json", "x-payrecon-signature": signature },
+      headers: { "content-type": "application/json", "x-reconx-signature": signature },
       payload,
     });
     expect(second.statusCode).toBe(200);
@@ -135,7 +135,7 @@ describe("webhook ingestion (integration)", () => {
     const response = await app.inject({
       method: "POST",
       url: "/webhooks/payments",
-      headers: { "content-type": "application/json", "x-payrecon-signature": sign(payload) },
+      headers: { "content-type": "application/json", "x-reconx-signature": sign(payload) },
       payload,
     });
 
@@ -158,7 +158,7 @@ describe("webhook ingestion (integration)", () => {
     const response = await app.inject({
       method: "POST",
       url: "/webhooks/payments",
-      headers: { "content-type": "application/json", "x-payrecon-signature": "0".repeat(64) },
+      headers: { "content-type": "application/json", "x-reconx-signature": "0".repeat(64) },
       payload,
     });
 
@@ -171,7 +171,7 @@ describe("webhook ingestion (integration)", () => {
     const response = await app.inject({
       method: "POST",
       url: "/webhooks/payments",
-      headers: { "content-type": "application/json", "x-payrecon-signature": sign(payload) },
+      headers: { "content-type": "application/json", "x-reconx-signature": sign(payload) },
       payload,
     });
 

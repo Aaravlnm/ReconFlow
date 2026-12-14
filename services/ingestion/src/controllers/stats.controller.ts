@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { ValidationError } from "@payrecon/shared";
+import { ValidationError } from "@reconx/shared";
 import { recentMismatchesQuerySchema } from "../schemas/stats.schema";
 import type { StatsService } from "../services/stats.service";
 

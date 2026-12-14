@@ -1,4 +1,4 @@
-import { prisma, type Order, type OrderStatus } from "@payrecon/db";
+import { prisma, type Order, type OrderStatus } from "@reconx/db";
 
 export interface CreateOrderData {
   amount: number;

@@ -26,7 +26,7 @@ ARG VITE_API_BASE_URL=http://localhost:3000
 ARG VITE_GATEWAY_BASE_URL=http://localhost:4000
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ENV VITE_GATEWAY_BASE_URL=$VITE_GATEWAY_BASE_URL
-RUN npm run build --workspace=@payrecon/dashboard
+RUN npm run build --workspace=@reconx/dashboard
 
 # ---- runtime ----
 FROM nginx:alpine AS runtime

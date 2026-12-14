@@ -1,4 +1,4 @@
-import { LedgerAccountType, LedgerDirection, OrderStatus } from "@payrecon/shared";
+import { LedgerAccountType, LedgerDirection, OrderStatus } from "@reconx/shared";
 
 /**
  * Pure double-entry booking logic, deliberately decoupled from Prisma so it

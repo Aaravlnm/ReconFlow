@@ -1,5 +1,5 @@
-import { NotFoundError, type CreateOrderInput } from "@payrecon/shared";
-import type { Order } from "@payrecon/db";
+import { NotFoundError, type CreateOrderInput } from "@reconx/shared";
+import type { Order } from "@reconx/db";
 import { OrderRepository, type ListOrdersFilter } from "../repositories/order.repository";
 
 export class OrderService {

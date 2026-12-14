@@ -13,7 +13,7 @@ COPY services/reconciliation-worker/package.json services/reconciliation-worker/
 RUN npm ci
 
 # ---- build: generate the Prisma client and bundle this service into a
-# single CommonJS file. @payrecon/shared and @payrecon/db have no dist of
+# single CommonJS file. @reconx/shared and @reconx/db have no dist of
 # their own (see packages/*/package.json) — esbuild inlines their
 # TypeScript source directly, which is what makes a plain `node
 # dist/server.js` (no tsx/ts-node) work at runtime. True npm packages that
@@ -25,7 +25,7 @@ FROM deps AS build
 WORKDIR /app
 COPY . .
 RUN npm run db:generate
-RUN npm run build --workspace=@payrecon/ingestion
+RUN npm run build --workspace=@reconx/ingestion
 
 # ---- prod-deps: a clean, production-only node_modules (no tsx/esbuild/
 # vitest/eslint/...) supplying the packages left external above, complete
@@ -50,9 +50,9 @@ FROM node:20-alpine AS runtime
 RUN apk add --no-cache openssl
 WORKDIR /app
 ENV NODE_ENV=production
-RUN addgroup -S payrecon && adduser -S payrecon -G payrecon
+RUN addgroup -S reconx && adduser -S reconx -G reconx
 COPY --from=build /app/services/ingestion/dist/server.js ./server.js
 COPY --from=prod-deps /app/node_modules ./node_modules
-USER payrecon
+USER reconx
 EXPOSE 3000
 CMD ["node", "server.js"]

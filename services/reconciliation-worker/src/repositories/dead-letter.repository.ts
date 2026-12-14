@@ -1,4 +1,4 @@
-import { prisma, Prisma, type DeadLetterEvent } from "@payrecon/db";
+import { prisma, Prisma, type DeadLetterEvent } from "@reconx/db";
 
 export interface CreateDeadLetterInput {
   paymentEventId: string;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PaymentStatus } from "@payrecon/shared";
+import { PaymentStatus } from "@reconx/shared";
 import { decideOutcome } from "./outcome.service";
 
 describe("decideOutcome", () => {

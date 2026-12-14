@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { ValidationError } from "@payrecon/shared";
+import { ValidationError } from "@reconx/shared";
 import { listLedgerEntriesQuerySchema } from "../schemas/ledger.schema";
 import type { LedgerService } from "../services/ledger.service";
 

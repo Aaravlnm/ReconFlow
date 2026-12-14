@@ -4,7 +4,7 @@ import {
   orderIdParamSchema,
   listOrdersQuerySchema,
   ValidationError,
-} from "@payrecon/shared";
+} from "@reconx/shared";
 import type { OrderService } from "../services/order.service";
 
 export function createOrderController(orderService: OrderService) {

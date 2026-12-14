@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { RedisClient } from "@payrecon/shared";
+import { REDIS_NAMESPACE, type RedisClient } from "@reconx/shared";
 import { IdempotencyService } from "./idempotency.service";
 
 function createRedisStub(setResult: "OK" | null) {
@@ -16,7 +16,7 @@ describe("IdempotencyService", () => {
     const isNew = await service.markIfNew("evt_1");
 
     expect(isNew).toBe(true);
-    expect(redis.set).toHaveBeenCalledWith("payrecon:idem:webhook:evt_1", "1", "EX", 86400, "NX");
+    expect(redis.set).toHaveBeenCalledWith(REDIS_NAMESPACE + ":idem:webhook:evt_1", "1", "EX", 86400, "NX");
   });
 
   it("returns false when the key already exists (duplicate delivery)", async () => {

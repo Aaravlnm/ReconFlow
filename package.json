@@ -1,5 +1,5 @@
 {
-  "name": "payrecon",
+  "name": "reconx",
   "private": true,
   "version": "0.1.0",
   "description": "Payment Reconciliation & Settlement Engine",
@@ -19,12 +19,12 @@
     "lint": "eslint . --ext .ts,.tsx",
     "lint:fix": "eslint . --ext .ts,.tsx --fix",
     "test": "npm run test --workspaces --if-present",
-    "db:generate": "npm run generate --workspace=@payrecon/db",
-    "db:migrate": "npm run migrate:dev --workspace=@payrecon/db",
-    "dev:ingestion": "npm run dev --workspace=@payrecon/ingestion",
-    "dev:mock-gateway": "npm run dev --workspace=@payrecon/mock-gateway",
-    "dev:worker": "npm run dev --workspace=@payrecon/reconciliation-worker",
-    "dev:dashboard": "npm run dev --workspace=@payrecon/dashboard",
+    "db:generate": "npm run generate --workspace=@reconx/db",
+    "db:migrate": "npm run migrate:dev --workspace=@reconx/db",
+    "dev:ingestion": "npm run dev --workspace=@reconx/ingestion",
+    "dev:mock-gateway": "npm run dev --workspace=@reconx/mock-gateway",
+    "dev:worker": "npm run dev --workspace=@reconx/reconciliation-worker",
+    "dev:dashboard": "npm run dev --workspace=@reconx/dashboard",
     "account": "node scripts/account.mjs"
   },
   "devDependencies": {

@@ -1,4 +1,4 @@
-import type { RedisClient } from "@payrecon/shared";
+import type { RedisClient } from "@reconx/shared";
 import type { FastifyReply } from "fastify";
 
 // A disconnected caller must never leave a counter with no expiration.

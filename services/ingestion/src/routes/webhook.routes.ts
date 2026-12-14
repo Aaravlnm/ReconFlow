@@ -23,7 +23,7 @@ export function webhookRoutes(webhookService: WebhookService) {
             tags: ["webhooks"],
             summary: "Payment gateway webhook intake",
             description:
-              "Requires an x-payrecon-signature header (HMAC-SHA256 of the raw body). " +
+              "Requires an x-reconx-signature header (HMAC-SHA256 of the raw body). " +
               "No request body schema is declared here deliberately — this route consumes " +
               "the raw byte body for signature verification, not a pre-parsed JSON object.",
             response: {

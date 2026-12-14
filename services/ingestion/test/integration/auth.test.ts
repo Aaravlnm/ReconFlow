@@ -1,4 +1,4 @@
-import { prisma } from "@payrecon/db";
+import { prisma } from "@reconx/db";
 import { randomUUID } from "node:crypto";
 import { afterAll, expect, it } from "vitest";
 import { buildApp } from "../../src/app";
