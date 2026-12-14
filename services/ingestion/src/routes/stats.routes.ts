@@ -52,6 +52,8 @@ export function statsRoutes(statsService: StatsService) {
                     properties: {
                       id: { type: "string" },
                       reason: { type: "string" },
+                      reviewStatus: { type: "string" },
+                      revision: { type: "integer" },
                       detail: {},
                       createdAt: { type: "string", format: "date-time" },
                       paymentEvent: {

@@ -124,12 +124,13 @@ npm run db:migrate            # applies packages/db/prisma/migrations
 
 Save the generated password when it appears. Sign in as `alice` at `http://localhost:5173` after starting the services. Create more accounts with `npm run account -- <username> <role>` and restart ingestion after changes.
 
-| Role | Read dashboards | Create orders and simulate payments | Record simulated refunds | No | No | Yes |
-| Upload settlement CSVs |
+| Permission | Viewer | Operator | Admin |
 | --- | --- | --- | --- |
-| viewer | Yes | No | No |
-| operator | Yes | Yes | No |
-| admin | Yes | Yes | Yes |
+| Read dashboards and case histories | Yes | Yes | Yes |
+| Create orders and simulate payments | No | Yes | Yes |
+| Investigate, comment and resolve | No | Yes | Yes |
+| Reopen cases and browse the audit log | No | No | Yes |
+| Record simulated refunds and upload settlements | No | No | Yes |
 
 The account command stores bcrypt hashes in `AUTH_USERS` and generates a JWT signing key in `JWT_SECRET` in the ignored root `.env`. For hosted ingestion, supply both values as secrets, without the outer shell quotes. Use HTTPS and trusted API and gateway hosts. Both receive the bearer token. The dashboard keeps it in memory for up to 30 minutes. Reloading requires another login. Sign out to revoke the session in Redis. Health checks and API docs are public. Webhooks use a separate HMAC key.
 
@@ -215,6 +216,18 @@ All amounts are stored and passed between services as integers (cents), never fl
 
 ### Double-entry ledger
 A successful payment debits gateway receivables and credits merchant payables. A refund reverses both directions. Failed payments move no money. Each booking writes both ledger entries and the payment state in one PostgreSQL transaction.
+
+### Mismatch review and audit trail
+
+For an existing installation, run `npx prisma migrate deploy --schema=packages/db/prisma/schema.prisma` and `npm run db:generate` before restarting the services. Existing cases start open. The audit log starts with new activity after migration.
+
+1. Open **Mismatches** and select the status button beside a case. The filters cover the latest 50 cases.
+2. Read the payment evidence, enter a note and choose **Investigate**. Add comments during the review. Everyone signed in can read case notes, so leave out sensitive information.
+3. Record the outcome and select **Resolve**. This closes the case while preserving the original mismatch, reconciliation state and ledger. An admin can reopen it with a reason.
+
+The API exposes case history at `GET /mismatches/:id/history`. Send `action` (INVESTIGATE, COMMENT, RESOLVE or REOPEN), `revision` and `note` to `POST /mismatches/:id/review`. Each accepted change increments the revision and appends an audit record in one transaction. A stale revision or invalid transition returns HTTP 409.
+
+Admins can browse **Audit log** or use `GET /audit?before=<entry-id>` for older entries. The log covers order creation, refund booking, settlement batch completion and case reviews. PostgreSQL triggers block updates, deletes and truncation of audit records. Database administrators retain control of the schema.
 
 ### Simulated refunds
 

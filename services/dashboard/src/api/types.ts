@@ -19,6 +19,8 @@ export interface ReconciliationSummary {
 }
 
 export interface Mismatch {
+  reviewStatus: "OPEN" | "INVESTIGATING" | "RESOLVED";
+  revision: number;
   id: string;
   reason: string;
   detail: unknown;

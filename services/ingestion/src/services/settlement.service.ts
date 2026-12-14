@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { parse } from "csv-parse/sync";
-import { NotFoundError, SettlementBatchStatus, SettlementMatchStatus, ValidationError } from "@payrecon/shared";
+import {
+  NotFoundError,
+  SettlementBatchStatus,
+  SettlementMatchStatus,
+  ValidationError,
+} from "@payrecon/shared";
 import type { SettlementBatch } from "@payrecon/db";
 import type { PaymentEventRepository } from "../repositories/payment-event.repository";
 import type { LedgerRepository } from "../repositories/ledger.repository";
@@ -29,7 +34,7 @@ export class SettlementService {
     private readonly ledgerRepository: LedgerRepository,
   ) {}
 
-  async processUpload(fileBuffer: Buffer, filename: string): Promise<SettlementBatch> {
+  async processUpload(fileBuffer: Buffer, filename: string, actor: string): Promise<SettlementBatch> {
     const fileHash = createHash("sha256").update(fileBuffer).digest("hex");
 
     const existing = await this.settlementRepository.findBatchByHash(fileHash);
@@ -76,6 +81,7 @@ export class SettlementService {
       batch.id,
       { totalRecords: rows.length, matchedCount, mismatchedCount, unmatchedCount },
       SettlementBatchStatus.COMPLETED,
+      actor,
     );
   }
 
@@ -91,19 +97,28 @@ export class SettlementService {
     return batch;
   }
 
-  private parseCsv(fileBuffer: Buffer): Array<{ gatewayEventId: string; amount: number; currency: string; settledAt: Date }> {
+  private parseCsv(
+    fileBuffer: Buffer,
+  ): Array<{ gatewayEventId: string; amount: number; currency: string; settledAt: Date }> {
     let rows: SettlementCsvRow[];
     try {
       rows = parse(fileBuffer, { columns: true, skip_empty_lines: true, trim: true });
     } catch (error) {
-      throw new ValidationError("Could not parse settlement file as CSV", { error: (error as Error).message });
+      throw new ValidationError("Could not parse settlement file as CSV", {
+        error: (error as Error).message,
+      });
     }
 
     return rows.map((row, index) => {
       const amount = Number(row.amount);
       const settledAt = new Date(row.settledAt);
 
-      if (!row.gatewayEventId || !row.currency || !Number.isFinite(amount) || Number.isNaN(settledAt.getTime())) {
+      if (
+        !row.gatewayEventId ||
+        !row.currency ||
+        !Number.isFinite(amount) ||
+        Number.isNaN(settledAt.getTime())
+      ) {
         throw new ValidationError(`Invalid settlement CSV row at index ${index}`, { row });
       }
 

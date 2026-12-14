@@ -22,7 +22,9 @@ describe("settlement upload (integration)", () => {
     ({ app, redis } = buildApp(env));
     await app.ready();
     const response = await app.inject({
-      method: "POST", url: "/auth/login", payload: { username: "admin", password: "test-only" },
+      method: "POST",
+      url: "/auth/login",
+      payload: { username: "admin", password: "test-only" },
     });
     authorization = "Bearer " + response.json().token;
   });
@@ -52,7 +54,10 @@ describe("settlement upload (integration)", () => {
       `${csvContent}\r\n` +
       `--${boundary}--\r\n`;
 
-    return { payload, headers: { authorization, "content-type": `multipart/form-data; boundary=${boundary}` } };
+    return {
+      payload,
+      headers: { authorization, "content-type": `multipart/form-data; boundary=${boundary}` },
+    };
   }
 
   async function createMatchedPaymentEvent(overrides: Partial<{ amount: number; currency: string }> = {}) {
@@ -75,8 +80,22 @@ describe("settlement upload (integration)", () => {
     });
     await prisma.ledgerEntry.createMany({
       data: [
-        { paymentEventId: event.id, orderId: order.id, accountType: "GATEWAY_RECEIVABLE", direction: "DEBIT", amount, currency },
-        { paymentEventId: event.id, orderId: order.id, accountType: "MERCHANT_PAYABLE", direction: "CREDIT", amount, currency },
+        {
+          paymentEventId: event.id,
+          orderId: order.id,
+          accountType: "GATEWAY_RECEIVABLE",
+          direction: "DEBIT",
+          amount,
+          currency,
+        },
+        {
+          paymentEventId: event.id,
+          orderId: order.id,
+          accountType: "MERCHANT_PAYABLE",
+          direction: "CREDIT",
+          amount,
+          currency,
+        },
       ],
     });
     return event;
@@ -130,14 +149,29 @@ describe("settlement upload (integration)", () => {
     const csv = `gatewayEventId,amount,currency,settledAt\n${event.gatewayEventId},5000,USD,${new Date().toISOString()}`;
 
     const first = buildMultipartUpload("settlement.csv", csv);
-    const firstResponse = await app.inject({ method: "POST", url: "/settlements", headers: first.headers, payload: first.payload });
+    const firstResponse = await app.inject({
+      method: "POST",
+      url: "/settlements",
+      headers: first.headers,
+      payload: first.payload,
+    });
     const firstBatch = firstResponse.json();
 
     const second = buildMultipartUpload("settlement.csv", csv);
-    const secondResponse = await app.inject({ method: "POST", url: "/settlements", headers: second.headers, payload: second.payload });
+    const secondResponse = await app.inject({
+      method: "POST",
+      url: "/settlements",
+      headers: second.headers,
+      payload: second.payload,
+    });
     const secondBatch = secondResponse.json();
 
     expect(secondBatch.id).toBe(firstBatch.id);
+    expect(
+      await prisma.auditEntry.count({
+        where: { subjectId: firstBatch.id, action: "BATCH_COMPLETED", actor: "admin" },
+      }),
+    ).toBe(1);
 
     const batchCount = await prisma.settlementBatch.count();
     expect(batchCount).toBe(1);

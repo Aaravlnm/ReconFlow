@@ -12,8 +12,20 @@ export interface ListOrdersFilter {
 }
 
 export class OrderRepository {
-  create(data: CreateOrderData): Promise<Order> {
-    return prisma.order.create({ data });
+  create(data: CreateOrderData, actor: string): Promise<Order> {
+    return prisma.$transaction(async (tx) => {
+      const order = await tx.order.create({ data });
+      await tx.auditEntry.create({
+        data: {
+          actor,
+          subject: "ORDER",
+          subjectId: order.id,
+          action: "ORDER_CREATED",
+          note: order.amount + " " + order.currency + " minor units",
+        },
+      });
+      return order;
+    });
   }
 
   findById(id: string): Promise<Order | null> {

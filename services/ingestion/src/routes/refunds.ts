@@ -114,6 +114,15 @@ export async function refundRoutes(app: FastifyInstance) {
         });
         if (amount === remaining)
           await tx.order.update({ where: { id: orderId }, data: { status: "REFUNDED" } });
+        await tx.auditEntry.create({
+          data: {
+            actor,
+            subject: "REFUND",
+            subjectId: gatewayEventId,
+            action: "REFUND_RECORDED",
+            note: orderId + " · " + amount + " " + currency + " minor units · " + reason,
+          },
+        });
         return { status: 201, record };
       });
       if (!result) return reply.code(409).send({ message: "Check the available balance and request ID." });

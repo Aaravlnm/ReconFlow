@@ -1,3 +1,4 @@
+import { Audit } from "./pages/Audit";
 import { Refunds } from "./pages/Refunds";
 import { useCallback, useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -106,6 +107,7 @@ export default function App() {
     <>
       <nav className="app-nav">
         <h1>ReconFlow</h1>
+        {session.role === "admin" && <NavLink to="/audit">Audit log</NavLink>}
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
@@ -125,9 +127,10 @@ export default function App() {
       </nav>
       <main className="app-main">
         <Routes>
+          {session.role === "admin" && <Route path="/audit" element={<Audit />} />}
           <Route path="/" element={<Overview />} />
           <Route path="/orders" element={<Orders canCreate={session.role !== "viewer"} />} />
-          <Route path="/mismatches" element={<Mismatches />} />
+          <Route path="/mismatches" element={<Mismatches role={session.role} />} />
           <Route path="/ledger" element={<Ledger />} />
           <Route path="/refunds" element={<Refunds canRefund={session.role === "admin"} />} />
           <Route path="/settlements" element={<Settlements canUpload={session.role === "admin"} />} />

@@ -108,6 +108,8 @@ model PaymentEvent {
 }
 
 model Mismatch {
+  reviewStatus ReviewStatus @default(OPEN)
+  revision Int @default(0)
   id             String       @id @default(uuid())
   paymentEventId String
   paymentEvent   PaymentEvent @relation(fields: [paymentEventId], references: [id])
@@ -190,4 +192,25 @@ model SettlementRecord {
   @@index([settlementBatchId])
   @@index([gatewayEventId])
   @@map("settlement_records")
+}
+
+enum ReviewStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+}
+
+model AuditEntry {
+  id Int @id @default(autoincrement())
+  subject String
+  subjectId String
+  actor String
+  action String
+  note String
+  previous ReviewStatus?
+  current ReviewStatus?
+  createdAt DateTime @default(now())
+
+  @@index([subject, subjectId, id])
+  @@map("audit_entries")
 }

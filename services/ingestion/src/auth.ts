@@ -55,6 +55,8 @@ export function registerAuth(app: FastifyInstance, env: Env, redis: RedisClient)
     const user = env.AUTH_USERS.find((a) => a.username === claims?.sub);
     if (!claims || !user || (await redis.get("auth:session:" + claims.jti)) !== fingerprint(user.hash))
       return reply.code(401).send({ message: "Sign in required" });
+    if (path === "/audit" && user.role !== "admin")
+      return reply.code(403).send({ message: "Permission denied" });
     if (path === "/auth/logout") {
       await redis.del("auth:session:" + claims.jti);
       return;

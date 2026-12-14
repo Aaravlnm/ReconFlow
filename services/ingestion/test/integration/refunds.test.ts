@@ -50,6 +50,11 @@ it("serializes concurrent refunds, replays requests and reverses both ledger acc
   const first = await Promise.all([post(300, key), post(300, key)]);
   expect(first.map((r) => r.statusCode).sort()).toEqual([200, 201]);
   expect(first[0]?.json()).toEqual(first[1]?.json());
+  expect(
+    await prisma.auditEntry.count({
+      where: { subjectId: "refund-" + key, action: "REFUND_RECORDED", actor: "admin" },
+    }),
+  ).toBe(1);
   expect((await post(301, key)).statusCode).toBe(409);
   const race = await Promise.all([post(500), post(500)]);
   expect(race.map((r) => r.statusCode).sort()).toEqual([201, 409]);

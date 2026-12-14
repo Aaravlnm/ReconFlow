@@ -1,3 +1,4 @@
+import { reviewRoutes } from "./routes/reviews";
 import { refundRoutes } from "./routes/refunds";
 import { registerAuth } from "./auth";
 import { randomUUID } from "node:crypto";
@@ -72,7 +73,11 @@ export function buildApp(env: Env): BuiltApp {
   });
   const statsService = new StatsService(paymentEventRepository, mismatchRepository);
   const ledgerService = new LedgerService(ledgerRepository);
-  const settlementService = new SettlementService(settlementRepository, paymentEventRepository, ledgerRepository);
+  const settlementService = new SettlementService(
+    settlementRepository,
+    paymentEventRepository,
+    ledgerRepository,
+  );
 
   registerCorrelationId(app);
   registerErrorHandler(app);
@@ -88,6 +93,9 @@ export function buildApp(env: Env): BuiltApp {
   registerAuth(app, env, redis);
 
   app.register(refundRoutes);
+  app.register(
+    reviewRoutes(new Set(env.AUTH_USERS.filter((u) => u.role === "admin").map((u) => u.username))),
+  );
   app.register(healthRoutes(redis));
   app.register(orderRoutes(orderService), { prefix: "/orders" });
   app.register(webhookRoutes(webhookService), { prefix: "/webhooks" });

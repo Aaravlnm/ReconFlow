@@ -1,5 +1,10 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { createOrderSchema, orderIdParamSchema, listOrdersQuerySchema, ValidationError } from "@payrecon/shared";
+import {
+  createOrderSchema,
+  orderIdParamSchema,
+  listOrdersQuerySchema,
+  ValidationError,
+} from "@payrecon/shared";
 import type { OrderService } from "../services/order.service";
 
 export function createOrderController(orderService: OrderService) {
@@ -10,7 +15,7 @@ export function createOrderController(orderService: OrderService) {
         throw new ValidationError("Invalid order payload", parsed.error.flatten());
       }
 
-      const order = await orderService.createOrder(parsed.data);
+      const order = await orderService.createOrder(parsed.data, (request.user as { sub: string }).sub);
       reply.status(201).send(order);
     },
 

@@ -1,4 +1,9 @@
-import { prisma, type SettlementBatch, type SettlementBatchStatus, type SettlementRecord } from "@payrecon/db";
+import {
+  prisma,
+  type SettlementBatch,
+  type SettlementBatchStatus,
+  type SettlementRecord,
+} from "@payrecon/db";
 import type { SettlementMatchStatus } from "@payrecon/shared";
 
 export interface CreateSettlementRecordData {
@@ -37,16 +42,29 @@ export class SettlementRepository {
     batchId: string,
     counts: SettlementBatchCounts,
     status: SettlementBatchStatus,
+    actor: string,
   ): Promise<SettlementBatch> {
-    return prisma.settlementBatch.update({
-      where: { id: batchId },
-      data: {
-        status,
-        totalRecords: counts.totalRecords,
-        matchedCount: counts.matchedCount,
-        mismatchedCount: counts.mismatchedCount,
-        unmatchedCount: counts.unmatchedCount,
-      },
+    return prisma.$transaction(async (tx) => {
+      const batch = await tx.settlementBatch.update({
+        where: { id: batchId },
+        data: {
+          status,
+          totalRecords: counts.totalRecords,
+          matchedCount: counts.matchedCount,
+          mismatchedCount: counts.mismatchedCount,
+          unmatchedCount: counts.unmatchedCount,
+        },
+      });
+      await tx.auditEntry.create({
+        data: {
+          actor,
+          subject: "SETTLEMENT",
+          subjectId: batchId,
+          action: "BATCH_COMPLETED",
+          note: counts.matchedCount + " matched out of " + counts.totalRecords,
+        },
+      });
+      return batch;
     });
   }
 

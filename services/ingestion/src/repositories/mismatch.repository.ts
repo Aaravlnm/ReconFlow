@@ -1,6 +1,8 @@
 import { prisma } from "@payrecon/db";
 
 export interface RecentMismatch {
+  reviewStatus: string;
+  revision: number;
   id: string;
   reason: string;
   detail: unknown;

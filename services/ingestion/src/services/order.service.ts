@@ -5,8 +5,8 @@ import { OrderRepository, type ListOrdersFilter } from "../repositories/order.re
 export class OrderService {
   constructor(private readonly orderRepository: OrderRepository = new OrderRepository()) {}
 
-  createOrder(input: CreateOrderInput): Promise<Order> {
-    return this.orderRepository.create(input);
+  createOrder(input: CreateOrderInput, actor: string): Promise<Order> {
+    return this.orderRepository.create(input, actor);
   }
 
   async getOrderById(id: string): Promise<Order> {

@@ -1,9 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { ValidationError } from "@payrecon/shared";
-import {
-  listSettlementBatchesQuerySchema,
-  settlementBatchIdParamSchema,
-} from "../schemas/settlement.schema";
+import { listSettlementBatchesQuerySchema, settlementBatchIdParamSchema } from "../schemas/settlement.schema";
 import type { SettlementService } from "../services/settlement.service";
 
 export function createSettlementController(settlementService: SettlementService) {
@@ -15,7 +12,11 @@ export function createSettlementController(settlementService: SettlementService)
       }
 
       const fileBuffer = await file.toBuffer();
-      const batch = await settlementService.processUpload(fileBuffer, file.filename);
+      const batch = await settlementService.processUpload(
+        fileBuffer,
+        file.filename,
+        (request.user as { sub: string }).sub,
+      );
       reply.status(201).send(batch);
     },
 
