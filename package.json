@@ -22,7 +22,8 @@
     "dev:ingestion": "npm run dev --workspace=@payrecon/ingestion",
     "dev:mock-gateway": "npm run dev --workspace=@payrecon/mock-gateway",
     "dev:worker": "npm run dev --workspace=@payrecon/reconciliation-worker",
-    "dev:dashboard": "npm run dev --workspace=@payrecon/dashboard"
+    "dev:dashboard": "npm run dev --workspace=@payrecon/dashboard",
+    "account": "node scripts/account.mjs"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^7.18.0",

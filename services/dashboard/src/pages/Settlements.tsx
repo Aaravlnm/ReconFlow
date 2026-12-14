@@ -3,7 +3,7 @@ import { useSettlementBatch, useSettlementBatches, useUploadSettlement } from ".
 import { StatusPill } from "../components/StatusPill";
 import { formatMinorUnits } from "../lib/money";
 
-export function Settlements() {
+export function Settlements({ canUpload }: { canUpload: boolean }) {
   const batches = useSettlementBatches(50);
   const upload = useUploadSettlement();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -22,16 +22,18 @@ export function Settlements() {
     <div>
       <h2>Settlements</h2>
 
-      <div className="card">
-        <h3>Upload a bank settlement file (CSV)</h3>
-        <form className="form-row" onSubmit={handleUpload}>
-          <input ref={fileInputRef} type="file" accept=".csv" />
-          <button type="submit" disabled={upload.isPending}>
-            {upload.isPending ? "Uploading…" : "Upload"}
-          </button>
-        </form>
-        {upload.isError ? <p className="muted status-critical">{(upload.error as Error).message}</p> : null}
-      </div>
+      {canUpload && (
+        <div className="card">
+          <h3>Upload a bank settlement file (CSV)</h3>
+          <form className="form-row" onSubmit={handleUpload}>
+            <input ref={fileInputRef} type="file" accept=".csv" />
+            <button type="submit" disabled={upload.isPending}>
+              {upload.isPending ? "Uploading…" : "Upload"}
+            </button>
+          </form>
+          {upload.isError ? <p className="muted status-critical">{(upload.error as Error).message}</p> : null}
+        </div>
+      )}
 
       <table style={{ marginBottom: 24 }}>
         <thead>

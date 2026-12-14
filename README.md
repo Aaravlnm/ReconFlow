@@ -116,11 +116,23 @@ Each service follows the same layered structure: `routes → controllers → ser
 ```bash
 npm install
 cp .env.example .env          # generate your own WEBHOOK_HMAC_SECRET, see comment in the file
+npm run account -- alice admin
+npm run db:generate
 docker compose up -d postgres redis
 npm run db:migrate            # applies packages/db/prisma/migrations
 ```
 
-Run each service in its own terminal:
+Save the generated password when it appears. Sign in as `alice` at `http://localhost:5173` after starting the services. Create more accounts with `npm run account -- <username> <role>` and restart ingestion after changes.
+
+| Role | Read dashboards | Create orders and simulate payments | Upload settlement CSVs |
+| --- | --- | --- | --- |
+| viewer | Yes | No | No |
+| operator | Yes | Yes | No |
+| admin | Yes | Yes | Yes |
+
+The account command stores bcrypt hashes in `AUTH_USERS` and generates a JWT signing key in `JWT_SECRET` in the ignored root `.env`. For hosted ingestion, supply both values as secrets, without the outer shell quotes. Use HTTPS and trusted API and gateway hosts. Both receive the bearer token. The dashboard keeps it in memory for up to 30 minutes. Reloading requires another login. Sign out to revoke the session in Redis. Health checks and API docs are public. Webhooks use a separate HMAC key.
+
+Run each service in its own terminal.
 
 ```bash
 npm run dev:ingestion          # http://localhost:3000  (Swagger UI at /docs)
@@ -129,18 +141,18 @@ npm run dev:worker             # http://localhost:4100 (health only; the worker 
 npm run dev:dashboard          # http://localhost:5173
 ```
 
-Try the flow:
+For the command-line demo, send a JSON object with `username` and `password` to `POST /auth/login` on the ingestion service. Set the shell variable `TOKEN` to the response’s `token` value.
 
 ```bash
-curl -X POST http://localhost:3000/orders -H "Content-Type: application/json" \
+curl -H "Authorization: Bearer $TOKEN" -X POST http://localhost:3000/orders -H "Content-Type: application/json" \
   -d '{"amount": 5000, "currency": "USD"}'
 
-curl -X POST http://localhost:4000/payments -H "Content-Type: application/json" \
+curl -H "Authorization: Bearer $TOKEN" -X POST http://localhost:4000/payments -H "Content-Type: application/json" \
   -d '{"orderId": "<id from above>", "amount": 5000, "currency": "USD"}'
 
 # wait a few seconds for the mock gateway's simulated delay, then:
-curl http://localhost:3000/stats
-curl http://localhost:3000/ledger/balance   # should always net to zero
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/stats
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3000/ledger/balance   # should always net to zero
 ```
 
 Or skip the curls entirely and drive the same flow from the dashboard at `http://localhost:5173` — create an order, trigger a payment, and watch Overview/Orders/Ledger update.
@@ -151,12 +163,14 @@ Try a settlement upload (the second, bank-statement-side reconciliation):
 # --silent suppresses npm's own banner lines, which would otherwise get
 # written into the redirected file ahead of the real CSV header
 npm run --silent settlement:demo-csv --workspace=@payrecon/db > settlement.csv
-curl -F "file=@settlement.csv;type=text/csv" http://localhost:3000/settlements
+curl -H "Authorization: Bearer $TOKEN" -F "file=@settlement.csv;type=text/csv" http://localhost:3000/settlements
 ```
 
 The generated CSV deliberately includes a matched row, an amount-mismatched row, and an unmatched row, so one upload demonstrates all three outcomes — check `/settlements/:id` (or the Settlements page) for the breakdown, and `/ledger` to see the matched entries flip from `PENDING_SETTLEMENT` to `SETTLED`.
 
 ### 3. Full stack via Docker
+
+Prepare the root `.env` and admin account as above before starting containers.
 
 ```bash
 docker compose up -d --build
@@ -166,11 +180,15 @@ Brings up Postgres, Redis, and all four services, wired together on the compose 
 
 ### 4. Tests
 
+Use disposable local PostgreSQL and Redis instances. Integration tests delete test records.
+
 ```bash
 npm test                       # unit + integration, all workspaces
 ```
 
-Integration tests run against the same docker-compose Postgres/Redis (real infra, not mocks) — they need `docker compose up -d postgres redis` and a migrated database first.
+Integration tests run against the same docker-compose Postgres/Redis (real infra, not mocks) — they need `npm run account -- alice admin
+npm run db:generate
+docker compose up -d postgres redis` and a migrated database first.
 
 ## Design decisions
 

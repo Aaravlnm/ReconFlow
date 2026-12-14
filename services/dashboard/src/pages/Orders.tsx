@@ -3,7 +3,7 @@ import { useCreateOrder, useOrders, useTriggerPayment } from "../api/hooks";
 import { StatusPill } from "../components/StatusPill";
 import { formatMinorUnits } from "../lib/money";
 
-export function Orders() {
+export function Orders({ canCreate }: { canCreate: boolean }) {
   const orders = useOrders(50);
   const createOrder = useCreateOrder();
   const triggerPayment = useTriggerPayment();
@@ -19,22 +19,29 @@ export function Orders() {
     <div>
       <h2>Orders</h2>
 
-      <div className="card">
-        <h3>Create an order</h3>
-        <form className="form-row" onSubmit={handleCreateOrder}>
-          <input
-            type="number"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="Amount (minor units)"
-            min={1}
-          />
-          <input value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} maxLength={3} style={{ width: 60 }} />
-          <button type="submit" disabled={createOrder.isPending}>
-            {createOrder.isPending ? "Creating…" : "Create order"}
-          </button>
-        </form>
-      </div>
+      {canCreate && (
+        <div className="card">
+          <h3>Create an order</h3>
+          <form className="form-row" onSubmit={handleCreateOrder}>
+            <input
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="Amount (minor units)"
+              min={1}
+            />
+            <input
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value.toUpperCase())}
+              maxLength={3}
+              style={{ width: 60 }}
+            />
+            <button type="submit" disabled={createOrder.isPending}>
+              {createOrder.isPending ? "Creating…" : "Create order"}
+            </button>
+          </form>
+        </div>
+      )}
 
       <table>
         <thead>
@@ -56,11 +63,17 @@ export function Orders() {
               </td>
               <td className="muted">{new Date(order.createdAt).toLocaleString()}</td>
               <td>
-                {order.status === "CREATED" ? (
+                {canCreate && order.status === "CREATED" ? (
                   <button
                     className="secondary"
                     disabled={triggerPayment.isPending}
-                    onClick={() => triggerPayment.mutate({ orderId: order.id, amount: order.amount, currency: order.currency })}
+                    onClick={() =>
+                      triggerPayment.mutate({
+                        orderId: order.id,
+                        amount: order.amount,
+                        currency: order.currency,
+                      })
+                    }
                   >
                     Trigger payment
                   </button>

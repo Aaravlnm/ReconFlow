@@ -8,6 +8,21 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   REDIS_URL: z.string().min(1, "REDIS_URL is required"),
+  JWT_SECRET: z.string().min(32),
+  AUTH_USERS: z
+    .string()
+    .transform((value) => JSON.parse(value) as unknown)
+    .pipe(
+      z
+        .array(
+          z.object({
+            username: z.string().min(1),
+            role: z.enum(["viewer", "operator", "admin"]),
+            hash: z.string().length(60),
+          }),
+        )
+        .min(1),
+    ),
   WEBHOOK_HMAC_SECRET: z.string().min(16, "WEBHOOK_HMAC_SECRET should be at least 16 characters"),
   IDEMPOTENCY_TTL_SECONDS: z.coerce.number().int().positive().default(86400),
   DASHBOARD_ORIGIN: z.string().default("http://localhost:5173"),

@@ -1,3 +1,7 @@
+import { useCallback, useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { apiPost, setToken, ApiError } from "./api/client";
+type Session = { username: string; role: "viewer" | "operator" | "admin"; expiresIn: number };
 import { NavLink, Route, Routes } from "react-router-dom";
 import { Overview } from "./pages/Overview";
 import { Orders } from "./pages/Orders";
@@ -14,23 +18,116 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
+  const cache = useQueryClient();
+  const [session, setSession] = useState<Session | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const clearSession = useCallback(
+    (message: string) => {
+      setToken();
+      cache.clear();
+      setSession(null);
+      setError(message);
+    },
+    [cache],
+  );
+  useEffect(() => {
+    if (!session) return;
+    const expire = () => clearSession("Session expired. Sign in again.");
+    const timer = window.setTimeout(expire, session.expiresIn * 1000);
+    window.addEventListener("session-ended", expire);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("session-ended", expire);
+    };
+  }, [session, clearSession]);
+  async function login(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      const { token, ...user } = await apiPost<Session & { token: string }>("/auth/login", {
+        username: data.get("username"),
+        password: data.get("password"),
+      });
+      setToken(token);
+      setSession(user);
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.status === 401
+          ? "Incorrect username or password."
+          : e instanceof ApiError && e.status === 429
+            ? "Too many attempts. Wait one minute."
+            : "Unable to sign in. Please try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function logout() {
+    setBusy(true);
+    const request = apiPost("/auth/logout", {});
+    clearSession("");
+    try {
+      await request;
+    } catch {
+      setError("Signed out locally. Server revocation could not be confirmed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!session)
+    return (
+      <main className="login card">
+        <h1>ReconFlow</h1>
+        <p>Sign in to your reconciliation dashboard</p>
+        <form onSubmit={login}>
+          <label>
+            Username
+            <input name="username" autoComplete="username" required />
+          </label>
+          <label>
+            Password
+            <input type="password" name="password" autoComplete="current-password" required />
+          </label>
+          {error && (
+            <p role="alert" className="status-critical">
+              {error}
+            </p>
+          )}
+          <button disabled={busy}>Sign in</button>
+        </form>
+      </main>
+    );
   return (
     <>
       <nav className="app-nav">
         <h1>ReconFlow</h1>
         {NAV_ITEMS.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) => (isActive ? "active" : "")}
+          >
             {item.label}
           </NavLink>
         ))}
+        <p>
+          {session.username} · {session.role}
+        </p>
+        <button className="secondary" onClick={logout}>
+          Sign out
+        </button>
       </nav>
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Overview />} />
-          <Route path="/orders" element={<Orders />} />
+          <Route path="/orders" element={<Orders canCreate={session.role !== "viewer"} />} />
           <Route path="/mismatches" element={<Mismatches />} />
           <Route path="/ledger" element={<Ledger />} />
-          <Route path="/settlements" element={<Settlements />} />
+          <Route path="/settlements" element={<Settlements canUpload={session.role === "admin"} />} />
         </Routes>
       </main>
     </>

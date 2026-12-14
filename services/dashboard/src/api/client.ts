@@ -11,8 +11,18 @@ export class ApiError extends Error {
   }
 }
 
+let token: string | undefined;
+export function setToken(value?: string) {
+  token = value;
+}
+
 async function request<T>(baseUrl: string, path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${baseUrl}${path}`, init);
+  const current = token;
+  const headers = new Headers(init?.headers);
+  if (current) headers.set("Authorization", "Bearer " + current);
+  const response = await fetch(`${baseUrl}${path}`, { ...init, headers });
+  if (response.status === 401 && current && current === token)
+    window.dispatchEvent(new Event("session-ended"));
   if (!response.ok) {
     const body = await response.text();
     throw new ApiError(body || response.statusText, response.status);

@@ -16,10 +16,15 @@ describe("settlement upload (integration)", () => {
   const env = getEnv();
   let app: FastifyInstance;
   let redis: RedisClient;
+  let authorization: string;
 
   beforeAll(async () => {
     ({ app, redis } = buildApp(env));
     await app.ready();
+    const response = await app.inject({
+      method: "POST", url: "/auth/login", payload: { username: "admin", password: "test-only" },
+    });
+    authorization = "Bearer " + response.json().token;
   });
 
   beforeEach(async () => {
@@ -47,7 +52,7 @@ describe("settlement upload (integration)", () => {
       `${csvContent}\r\n` +
       `--${boundary}--\r\n`;
 
-    return { payload, headers: { "content-type": `multipart/form-data; boundary=${boundary}` } };
+    return { payload, headers: { authorization, "content-type": `multipart/form-data; boundary=${boundary}` } };
   }
 
   async function createMatchedPaymentEvent(overrides: Partial<{ amount: number; currency: string }> = {}) {

@@ -13,11 +13,13 @@ export async function registerSwagger(app: FastifyInstance): Promise<void> {
     openapi: {
       openapi: "3.0.3",
       info: {
-        title: "PayRecon Ingestion API",
+        title: "ReconFlow Ingestion API",
         description:
-          "Order management, payment-gateway webhook intake, and reconciliation dashboard/stats for the PayRecon payment reconciliation engine.",
+          "Order management, payment-gateway webhook intake, and reconciliation dashboard/stats for the ReconFlow payment reconciliation engine.",
         version: "0.1.0",
       },
+      components: { securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } } },
+      security: [{ bearerAuth: [] }],
       tags: [
         { name: "orders", description: "Mock e-commerce order records" },
         { name: "webhooks", description: "Payment gateway webhook intake" },

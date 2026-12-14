@@ -35,6 +35,20 @@ export function buildApp(env: Env): BuiltApp {
   void app.register(cors, { origin: env.DASHBOARD_ORIGIN });
 
   app.register(healthRoutes);
+  app.addHook("onRequest", async (req, reply) => {
+    if (!req.routeOptions.url?.startsWith("/payments") || req.method === "OPTIONS") return;
+    const authorization = req.headers.authorization;
+    if (!authorization) return reply.code(401).send({ message: "Sign in required" });
+    const url = new URL("/auth/payment-access", env.INGESTION_WEBHOOK_URL);
+    const check = await fetch(url, {
+      headers: { authorization },
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!check.ok)
+      return reply.code(check.status === 401 ? 401 : 403).send({ message: "Payment access denied" });
+    await check.text();
+  });
   app.register(paymentRoutes(simulationService), { prefix: "/payments" });
 
   return { app, simulationService };

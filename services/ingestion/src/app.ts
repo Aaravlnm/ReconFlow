@@ -1,3 +1,4 @@
+import { registerAuth } from "./auth";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
@@ -83,6 +84,7 @@ export function buildApp(env: Env): BuiltApp {
   // as the raw-body parser in webhook.routes.ts. Must run before the routes
   // below so its onRoute hook is attached in time to capture their schemas.
   void registerSwagger(app);
+  registerAuth(app, env, redis);
 
   app.register(healthRoutes(redis));
   app.register(orderRoutes(orderService), { prefix: "/orders" });
