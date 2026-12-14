@@ -4,6 +4,8 @@ ReconFlow compares payment notifications with orders and bank settlement files. 
 
 This independent repository starts from Vinit Sikri’s MIT-licensed PayRecon snapshot. The first commit preserves the imported code. See [LICENSE](LICENSE) for attribution. Internal npm packages retain the original namespace.
 
+- **Mismatch search** — Filter the latest 50 records by reason, full payment event ID or order ID.
+
 ## ✨ Highlights
 
 - **Idempotent webhook intake** — Redis `SETNX` fast path + a DB unique-constraint backstop, so a redelivered or duplicated payment notification is never double-processed.
