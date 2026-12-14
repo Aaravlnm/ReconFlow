@@ -33,8 +33,19 @@ export function createLedgerEntries(input: CreateLedgerEntriesInput): LedgerEntr
     return [];
   }
 
+  const refund = orderStatusUpdate === OrderStatus.REFUNDED;
   return [
-    { accountType: LedgerAccountType.GATEWAY_RECEIVABLE, direction: LedgerDirection.DEBIT, amount, currency },
-    { accountType: LedgerAccountType.MERCHANT_PAYABLE, direction: LedgerDirection.CREDIT, amount, currency },
+    {
+      accountType: LedgerAccountType.GATEWAY_RECEIVABLE,
+      direction: refund ? LedgerDirection.CREDIT : LedgerDirection.DEBIT,
+      amount,
+      currency,
+    },
+    {
+      accountType: LedgerAccountType.MERCHANT_PAYABLE,
+      direction: refund ? LedgerDirection.DEBIT : LedgerDirection.CREDIT,
+      amount,
+      currency,
+    },
   ];
 }

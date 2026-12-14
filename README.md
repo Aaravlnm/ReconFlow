@@ -124,7 +124,8 @@ npm run db:migrate            # applies packages/db/prisma/migrations
 
 Save the generated password when it appears. Sign in as `alice` at `http://localhost:5173` after starting the services. Create more accounts with `npm run account -- <username> <role>` and restart ingestion after changes.
 
-| Role | Read dashboards | Create orders and simulate payments | Upload settlement CSVs |
+| Role | Read dashboards | Create orders and simulate payments | Record simulated refunds | No | No | Yes |
+| Upload settlement CSVs |
 | --- | --- | --- | --- |
 | viewer | Yes | No | No |
 | operator | Yes | Yes | No |
@@ -213,9 +214,15 @@ Redis Streams has no native per-message delay — there's no way to say "redeliv
 All amounts are stored and passed between services as integers (cents), never floats — the same approach Stripe uses. `packages/shared/src/money.ts` is the only place major/minor conversion happens.
 
 ### Double-entry ledger
-Every payment event that `reconcile()` resolves to `PAID` or `REFUNDED` — i.e. `result.orderStatusUpdate` is set, not merely `state === MATCHED` — books two balanced `LedgerEntry` rows (debit `GATEWAY_RECEIVABLE`, credit `MERCHANT_PAYABLE`, same amount). This distinction matters: `reconcile()` also returns `MATCHED` for a legitimately-*failed* payment that moved no money (see `reconciliation.service.test.ts`), and booking ledger rows for that would silently violate the invariant `/ledger/balance` exists to prove holds. The booking logic itself (`services/reconciliation-worker/src/services/ledger.service.ts`) is a pure function — same shape and same unit-testing approach as `reconcile()` — and its two writes are wrapped in a single `prisma.$transaction` with the reconciliation-state update, since a persisted debit without its matching credit is the one place a partial write is a real correctness bug (the pre-existing mismatch/order-status writes are left outside the transaction; they're already tolerant of partial failure via retries).
+A successful payment debits gateway receivables and credits merchant payables. A refund reverses both directions. Failed payments move no money. Each booking writes both ledger entries and the payment state in one PostgreSQL transaction.
 
-v1 deliberately keeps to two accounts — a dedicated `FEE_REVENUE` account, or separate refund-payable accounting, are documented as future work, not missing features.
+### Simulated refunds
+
+Sign in as an admin, open **Refunds**, and choose a paid order. Enter a reason and a positive amount in minor units, or select **Use full balance**. A partial refund leaves the order paid. Returning the remaining balance marks it refunded. The simulation records money movement locally. It never calls a bank or sends funds.
+
+- `GET /refunds` returns the latest 50 matched refunds and up to 50 recent paid orders with their remaining balances. All signed-in users can view history.
+- `POST /refunds` requires an admin bearer token and a JSON body with `orderId`, `amount`, `reason` and a fresh UUID `requestId`. Retry the same request with the same ID if the response is lost. The first booking returns 201, a replay returns 200, and conflicting reuse or insufficient balance returns 409.
+- PostgreSQL locks the order before checking its remaining balance. Each refund creates a separate matched payment event with the original payment ID, actor and reason. Its reversal entries await settlement under its own event ID. A full gateway refund after a partial refund is flagged for review.
 
 ### Settlement reconciliation (bank statement files)
 A settlement file is processed synchronously, inside the HTTP request (`SettlementService.processUpload`), not via a second Redis Streams pipeline — a deliberate scope decision. Uploads are a bounded, human-triggered, one-shot batch (dozens-hundreds of rows in practice), not the high-volume webhook path the queue infrastructure exists for; a background job would be more "production" for genuinely large files, but adds a second async pipeline for a case this system doesn't actually need to handle. Upload idempotency is by SHA-256 file hash (`SettlementBatch.fileHash`, unique) — re-uploading identical content returns the existing batch rather than reprocessing, mirroring the same "idempotency key on the thing itself" philosophy as the webhook path's `gatewayEventId`.

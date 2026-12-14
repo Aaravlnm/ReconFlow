@@ -1,3 +1,4 @@
+import { refundRoutes } from "./routes/refunds";
 import { registerAuth } from "./auth";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
@@ -86,6 +87,7 @@ export function buildApp(env: Env): BuiltApp {
   void registerSwagger(app);
   registerAuth(app, env, redis);
 
+  app.register(refundRoutes);
   app.register(healthRoutes(redis));
   app.register(orderRoutes(orderService), { prefix: "/orders" });
   app.register(webhookRoutes(webhookService), { prefix: "/webhooks" });

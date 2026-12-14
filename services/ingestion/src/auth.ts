@@ -60,7 +60,10 @@ export function registerAuth(app: FastifyInstance, env: Env, redis: RedisClient)
       return;
     }
     if (path === "/auth/payment-access" || !["GET", "HEAD"].includes(req.method)) {
-      if (user.role === "viewer" || (path.startsWith("/settlements") && user.role !== "admin"))
+      if (
+        user.role === "viewer" ||
+        ((path.startsWith("/settlements") || path === "/refunds") && user.role !== "admin")
+      )
         return reply.code(403).send({ message: "Permission denied" });
     }
   });

@@ -36,6 +36,7 @@ export class ReconciliationRunner {
       return;
     }
 
+    if (paymentEvent.reconciliationState === "MATCHED") return;
     const order = await this.resolveOrder(paymentEvent.id, paymentEvent.orderId, paymentEvent.rawPayload);
 
     const result = reconcile({
@@ -54,27 +55,48 @@ export class ReconciliationRunner {
     }
 
     if (result.orderStatusUpdate && order) {
-      await this.orderRepository.updateStatus(order.id, result.orderStatusUpdate);
-
-      // Ledger writes + the reconciliation-state update are the one place a
-      // partial write is a real correctness bug (a debit persisted without
-      // its matching credit breaks the balance invariant /ledger/balance
-      // relies on) — wrap just these two in a transaction. The mismatch and
-      // order-status writes above are left as-is; they're already tolerant
-      // of partial failure via retries/attempts.
+      const status = result.orderStatusUpdate;
       const drafts = createLedgerEntries({
         amount: paymentEvent.amount,
         currency: paymentEvent.currency,
         orderStatusUpdate: result.orderStatusUpdate,
       });
 
-      await prisma.$transaction(async (tx) => {
+      const conflict = await prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM orders WHERE id = ${order.id} FOR UPDATE`;
+        const current = await tx.order.findUniqueOrThrow({ where: { id: order.id } });
+        const event = await tx.paymentEvent.findUniqueOrThrow({ where: { id: paymentEvent.id } });
+        if (event.reconciliationState === "MATCHED") return;
+        const partial =
+          status === "REFUNDED" &&
+          (await tx.paymentEvent.findFirst({
+            where: { orderId: order.id, gatewayStatus: "REFUNDED", reconciliationState: "MATCHED" },
+          }));
+        if (current.status !== order.status || partial) {
+          await tx.mismatch.create({
+            data: {
+              paymentEventId: event.id,
+              reason: "STATUS_CONFLICT",
+              detail: { message: "Order changed or refund already booked" },
+            },
+          });
+          await tx.paymentEvent.update({
+            where: { id: event.id },
+            data: { reconciliationState: "MISMATCHED", processedAt: new Date() },
+          });
+          return true;
+        }
+        await tx.order.update({ where: { id: order.id }, data: { status } });
         await this.ledgerRepository.createMany(tx, paymentEvent.id, order.id, drafts);
         await tx.paymentEvent.update({
           where: { id: paymentEvent.id },
           data: { reconciliationState: result.state, processedAt: new Date() },
         });
       });
+      if (conflict) {
+        this.logger.warn({ paymentEventId, state: "MISMATCHED" }, "order status conflict");
+        return;
+      }
     } else {
       await this.paymentEventRepository.markProcessed(paymentEvent.id, result.state);
     }

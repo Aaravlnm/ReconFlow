@@ -37,6 +37,21 @@ describe("ReconciliationRunner (integration)", () => {
     await prisma.order.deleteMany();
   });
 
+  it("flags an incoming full refund after a partial refund without booking twice", async () => {
+    const order = await prisma.order.create({ data: { amount: 5000, currency: "USD", status: "PAID" } });
+    const common = { orderId: order.id, currency: "USD", gatewayStatus: PaymentStatus.REFUNDED, rawPayload: {} };
+    await prisma.paymentEvent.create({
+      data: { ...common, gatewayEventId: "partial", idempotencyKey: "partial", amount: 500, reconciliationState: "MATCHED" },
+    });
+    const event = await prisma.paymentEvent.create({
+      data: { ...common, gatewayEventId: "full", idempotencyKey: "full", amount: 5000 },
+    });
+    await runner.run(event.id);
+    expect(await prisma.ledgerEntry.count({ where: { paymentEventId: event.id } })).toBe(0);
+    expect((await prisma.paymentEvent.findUniqueOrThrow({ where: { id: event.id } })).reconciliationState).toBe("MISMATCHED");
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe("PAID");
+  });
+
   afterAll(async () => {
     await disconnectPrisma();
   });

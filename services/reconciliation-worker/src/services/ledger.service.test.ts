@@ -16,8 +16,8 @@ describe("createLedgerEntries", () => {
     const drafts = createLedgerEntries({ amount: 1200, currency: "EUR", orderStatusUpdate: OrderStatus.REFUNDED });
 
     expect(drafts).toEqual([
-      { accountType: LedgerAccountType.GATEWAY_RECEIVABLE, direction: LedgerDirection.DEBIT, amount: 1200, currency: "EUR" },
-      { accountType: LedgerAccountType.MERCHANT_PAYABLE, direction: LedgerDirection.CREDIT, amount: 1200, currency: "EUR" },
+      { accountType: LedgerAccountType.GATEWAY_RECEIVABLE, direction: LedgerDirection.CREDIT, amount: 1200, currency: "EUR" },
+      { accountType: LedgerAccountType.MERCHANT_PAYABLE, direction: LedgerDirection.DEBIT, amount: 1200, currency: "EUR" },
     ]);
   });
 

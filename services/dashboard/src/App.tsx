@@ -1,3 +1,4 @@
+import { Refunds } from "./pages/Refunds";
 import { useCallback, useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiPost, setToken, ApiError } from "./api/client";
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
   { to: "/orders", label: "Orders" },
   { to: "/mismatches", label: "Mismatches" },
   { to: "/ledger", label: "Ledger" },
+  { to: "/refunds", label: "Refunds" },
   { to: "/settlements", label: "Settlements" },
 ];
 
@@ -127,6 +129,7 @@ export default function App() {
           <Route path="/orders" element={<Orders canCreate={session.role !== "viewer"} />} />
           <Route path="/mismatches" element={<Mismatches />} />
           <Route path="/ledger" element={<Ledger />} />
+          <Route path="/refunds" element={<Refunds canRefund={session.role === "admin"} />} />
           <Route path="/settlements" element={<Settlements canUpload={session.role === "admin"} />} />
         </Routes>
       </main>

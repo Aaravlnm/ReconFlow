@@ -82,7 +82,10 @@ export function reconcile(input: ReconcileInput): ReconciliationResult {
     });
   }
 
-  if (paymentEvent.gatewayStatus === PaymentStatus.SUCCESS && order.status === OrderStatus.PAID) {
+  if (
+    paymentEvent.gatewayStatus === PaymentStatus.SUCCESS &&
+    (order.status === OrderStatus.PAID || order.status === OrderStatus.REFUNDED)
+  ) {
     mismatches.push({
       reason: MismatchReason.DUPLICATE_PAYMENT,
       detail: { message: "Order is already PAID; a second successful payment event was received" },
