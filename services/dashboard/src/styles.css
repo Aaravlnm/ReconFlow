@@ -733,3 +733,70 @@ summary {
 .table-scroll {
   overflow-x: auto;
 }
+.demo-link,
+.project-links,
+.divider {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.demo-link {
+  background: var(--blue);
+  color: white;
+  border-radius: 10px;
+  text-decoration: none;
+  padding: 15px;
+  font-weight: 650;
+  margin-top: 22px;
+}
+.demo-link:hover {
+  filter: brightness(1.1);
+}
+.project-links {
+  margin: 18px 0 32px;
+  gap: 26px;
+  font-size: 13px;
+}
+.project-links a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.divider {
+  font-size: 13px;
+  color: var(--muted);
+}
+.divider:before,
+.divider:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.sample-tag {
+  font-size: 12px;
+  background: #515eea15;
+  color: var(--blue);
+  border-radius: 16px;
+  padding: 7px 12px;
+}
+.loginBox form button[type="submit"],
+.loginBox form button:not(.eye) {
+  background: var(--panel);
+  color: inherit;
+  border: 1px solid var(--line);
+}
+@media (max-width: 980px) {
+  .loginBox h1 {
+    margin: 8px 0 26px;
+  }
+}
+@media (max-width: 500px) {
+  .sample-tag {
+    font-size: 10px;
+    padding: 6px;
+  }
+  .loginBox h2 {
+    font-size: 27px;
+  }
+}

@@ -1,3 +1,4 @@
+import { demoMode, sample } from "./demo";
 const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000";
 const GATEWAY_BASE_URL: string = import.meta.env.VITE_GATEWAY_BASE_URL ?? "http://localhost:4000";
 
@@ -17,6 +18,10 @@ export function setToken(value?: string) {
 }
 
 async function request<T>(baseUrl: string, path: string, init?: RequestInit): Promise<T> {
+  if (demoMode) {
+    if (init?.method || baseUrl !== API_BASE_URL) throw new ApiError("Read-only demo", 403);
+    return sample(path) as T;
+  }
   const current = token;
   const headers = new Headers(init?.headers);
   if (current) headers.set("Authorization", "Bearer " + current);

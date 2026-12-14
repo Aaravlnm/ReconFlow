@@ -1,3 +1,4 @@
+import { demoMode } from "./api/demo";
 import "@fontsource-variable/inter";
 import {
   Layers,
@@ -72,7 +73,9 @@ export default function App() {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
   const cache = useQueryClient();
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(
+    demoMode ? { username: "Demo guest", role: "viewer", expiresIn: 0 } : null,
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const clearSession = useCallback(
@@ -87,7 +90,7 @@ export default function App() {
     [cache],
   );
   useEffect(() => {
-    if (!session) return;
+    if (!session || demoMode) return;
     const expire = () => clearSession("Session expired. Sign in again.");
     const timer = window.setTimeout(expire, session.expiresIn * 1000);
     window.addEventListener("session-ended", expire);
@@ -121,6 +124,10 @@ export default function App() {
     }
   }
   async function logout() {
+    if (demoMode) {
+      window.location.assign("/");
+      return;
+    }
     reveal(false);
     setBusy(true);
     const request = apiPost("/auth/logout", {});
@@ -139,13 +146,16 @@ export default function App() {
         <aside>
           {brand}
           <div className="pitch">
-            <small>PAYMENT OPERATIONS</small>
+            <small>PAYMENT RECONCILIATION</small>
             <h2>
               Follow every payment
               <br />
               from order to settlement.
             </h2>
-            <p>Reconcile transactions, investigate differences and track refunds in one workspace.</p>
+            <p>
+              Compare gateway payments with orders and bank statements. Investigate discrepancies and trace
+              refunds through the ledger.
+            </p>
           </div>
           <svg className="waves" viewBox="0 0 640 390" aria-hidden="true">
             {Array.from({ length: 36 }, (_, i) => (
@@ -163,8 +173,16 @@ export default function App() {
           {theme}
           <div className="loginBox">
             {brand}
-            <h2>Welcome back</h2>
-            <p>Sign in to your ReconFlow workspace.</p>
+            <h2>Explore ReconFlow</h2>
+            <p>Follow 90 sample orders through the dashboard. No account needed.</p>
+            <a className="demo-link" href="/?demo=1">
+              Explore live demo <ArrowRight size={18} />
+            </a>
+            <div className="project-links">
+              <a href="https://github.com/Aaravlnm/ReconFlow">Source code</a>
+              <a href="https://github.com/Aaravlnm/ReconFlow/blob/main/docs/architecture.md">Architecture</a>
+            </div>
+            <div className="divider">Workspace sign-in</div>
             <form onSubmit={login}>
               <label>
                 Username
@@ -230,7 +248,7 @@ export default function App() {
         </div>
         <button onClick={logout}>
           <LogOut />
-          Sign out
+          {demoMode ? "Exit demo" : "Sign out"}
         </button>
       </nav>
       <main className="app-main">
@@ -241,6 +259,7 @@ export default function App() {
           <span>Workspace &nbsp; / &nbsp; </span>
           {items.find((i) => i.to === pathname)?.label}
           <div className="tools">
+            {demoMode && <strong className="sample-tag">Read-only demo</strong>}
             <button
               title="Refresh data"
               aria-label="Refresh data"

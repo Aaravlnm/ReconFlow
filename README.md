@@ -2,9 +2,22 @@
 
 ReconFlow compares payment notifications with orders and bank settlement files. Operators can inspect mismatches and check whether ledger entries balance.
 
-[Live demo](https://reconflow-aaravlnm-2kki.onrender.com/) · [Architecture walkthrough](docs/architecture.md) · [Local setup](#setup) · [Benchmark](#dashboard-performance)
+[Try the demo without signing in](https://reconflow-aaravlnm-2kki.onrender.com/?demo=1) · [Architecture walkthrough](docs/architecture.md) · [Local setup](#setup) · [Benchmark](#dashboard-performance)
 
-The hosted demo requires an account and may take a minute to wake up. It uses simulated payments. Keep real bank statements and customer data out of the demo.
+Explore 90 synthetic orders in a read-only dashboard. The demo runs in the browser without a workspace account or access to the server’s transaction data. Render may take a minute to wake up.
+
+![ReconFlow overview with payment volume, match rate and recent orders](docs/images/overview.png)
+
+[Three-minute walkthrough and system design questions](docs/interview.md) · [Workspace sign-in](https://reconflow-aaravlnm-2kki.onrender.com/)
+
+<details>
+<summary>See the landing page, mismatch review and mobile dashboard</summary>
+
+![Landing page](docs/images/welcome.png)
+![Investigation of a five-dollar difference](docs/images/review.png)
+<img src="docs/images/mobile.png" width="320" alt="Mobile dashboard in dark mode" />
+
+</details>
 
 ## Explore the dashboard
 
@@ -130,7 +143,7 @@ The default `render.yaml` runs the dashboard, API, mock gateway and reconciliati
 | `DATABASE_URL` | Direct Neon PostgreSQL URL with TLS and pooling disabled. The service applies the committed migrations at startup. |
 | `REDIS_URL` | Dedicated Upstash Redis TCP URL beginning with `rediss://`. Use the complete URL including the password and port. |
 
-Enter these only in Render's environment variable fields. Keep them out of Git and frontend variables. Render generates the signing keys and `ADMIN_PASSWORD`. Sign in as `admin` with the generated password from Render's Environment tab. This demo starts with one admin and invalidates existing sessions on restart. The local multi-user setup below remains available.
+Enter these only in Render's environment variable fields. Keep them out of Git and frontend variables. Render generates the signing keys and `ADMIN_PASSWORD`. Sign in as `admin` with the generated password from Render's Environment tab. The authenticated workspace starts with one admin and invalidates existing sessions on restart. The local multi-user setup below remains available.
 
 Check `/health` for all three services and `/api/health/ready` for PostgreSQL and Redis. After signing in, create an order and trigger a payment to verify stream processing. The older multi-service example is in `render.split.yaml`.
 
