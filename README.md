@@ -105,6 +105,21 @@ services/
 
 Each service follows the same layered structure: `routes → controllers → services → repositories`, with a `buildApp(env)` composition root (see `services/*/src/app.ts`) that constructs every dependency once and threads it through closures — nothing reaches for a module-level singleton, which is what makes the integration tests able to spin up a fully wired app against a real test database.
 
+## Deploy a portfolio demo
+
+[Deploy with Render](https://render.com/deploy?repo=https://github.com/Aaravlnm/ReconFlow)
+
+The default `render.yaml` runs the dashboard, API, mock gateway and reconciliation worker on one Singapore web service. Review the plan before creating the Blueprint. A sleeping instance pauses the worker until another request wakes it. Use disposable demo data only.
+
+| Render setting | Value |
+| --- | --- |
+| `DATABASE_URL` | Direct Neon PostgreSQL URL with TLS and pooling disabled. The service applies the committed migrations at startup. |
+| `REDIS_URL` | Dedicated Upstash Redis TCP URL beginning with `rediss://`. Use the complete URL including the password and port. |
+
+Enter these only in Render's environment variable fields. Keep them out of Git and frontend variables. Render generates the signing keys and `ADMIN_PASSWORD`. Sign in as `admin` with the generated password from Render's Environment tab. This demo starts with one admin and invalidates existing sessions on restart. The local multi-user setup below remains available.
+
+Check `/health` for all three services and `/api/health/ready` for PostgreSQL and Redis. After signing in, create an order and trigger a payment to verify stream processing. The older multi-service example is in `render.split.yaml`.
+
 ## Setup
 
 ### 1. Prerequisites
