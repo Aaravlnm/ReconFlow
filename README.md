@@ -2,14 +2,25 @@
 
 ReconFlow compares payment notifications with orders and bank settlement files. Operators can inspect mismatches and check whether ledger entries balance.
 
-Use **Export CSV** on Orders, Ledger or Mismatches to download the rows currently shown (up to 50). Filters apply before export. Files include full identifiers, UTC timestamps, and integer amounts in minor units with a separate currency column. The browser creates each file from data already loaded for the signed-in user.
+[Live demo](https://reconflow-aaravlnm-2kki.onrender.com/) · [Architecture walkthrough](docs/architecture.md) · [Local setup](#setup) · [Benchmark](#dashboard-performance)
+
+The hosted demo requires an account and may take a minute to wake up. It uses simulated payments. Keep real bank statements and customer data out of the demo.
+
+## Explore the dashboard
+
+1. Open **Overview** to compare payment volume and refunds across 7, 14 or 30 days. Select a currency to keep totals separate.
+2. Search **Orders** by ID or currency, filter by status and page through results. Operators can create orders and simulate payments.
+3. Inspect **Mismatches** to review event details and case history. Admins can upload settlement files and inspect automatic decisions in **Audit log**.
+4. Use **Export CSV** on Orders, Ledger or Mismatches to download the visible rows, up to 50 at a time. Exports include full IDs, UTC timestamps, amounts in minor units and currency codes.
+
+## Project origins
 
 This independent repository starts from Vinit Sikri’s MIT-licensed PayRecon snapshot. The first commit preserves the imported code. See [LICENSE](LICENSE) for attribution. Internal npm packages retain the original namespace.
 
 - **Settlement lookups** — Fetch payment details in groups of 500 unique event IDs before processing rows. Each group sees data at lookup time. Later arrivals require reconciliation. Writes remain per row.
 - **Mismatch search** — Filter the latest 50 records by reason, full payment event ID or order ID.
 
-## ✨ Highlights
+## Highlights
 
 - **Idempotent webhook intake** — Redis `SETNX` fast path + a DB unique-constraint backstop, so a redelivered or duplicated payment notification is never double-processed.
 - **Redis Streams consumer group + distributed lock** — at-least-once delivery with a `SET NX PX` lock closing the gap `XCLAIM` reassignment can otherwise open.
@@ -17,12 +28,13 @@ This independent repository starts from Vinit Sikri’s MIT-licensed PayRecon sn
 - **Double-entry ledger** — every settled payment books a balanced debit/credit pair inside a DB transaction; `/ledger/balance` proves the books net to zero, live.
 - **Two independent reconciliations** — the real-time webhook path and a second, separate bank-settlement-file path have to *agree* before a ledger entry is considered settled.
 - **Real integration tests** — against live Postgres/Redis, not mocks, across all three backend services.
+
 ## Architecture
 
 ```mermaid
 flowchart LR
     subgraph Browser
-        DASH[Dashboard SPA<br/>React + Vite, served via nginx]
+        DASH[Dashboard SPA<br/>React + Vite]
     end
 
     subgraph MG["mock-gateway (Fastify)"]
@@ -269,13 +281,14 @@ Per-record matching (`matchSettlementRecord`) is, again, a pure function: `MATCH
 
 Interactive Swagger UI is served by the ingestion service at `/docs` (`http://localhost:3000/docs` locally), with the raw OpenAPI 3.0 spec at `/docs/json`. Request validation is owned exclusively by the Zod schemas in each controller — the route-level schemas that power Swagger are response-only, so there's one source of truth for "is this input valid," not two validators that could disagree.
 
-Full endpoint list:
+Selected endpoints on the ingestion service and mock gateway. On Render, prefix ingestion routes with `/api` and gateway routes with `/gateway`.
 
 | Method | Path | Service | Purpose |
 |---|---|---|---|
 | POST | `/orders` | ingestion | Create a mock order |
 | GET | `/orders` / `/orders/:id` | ingestion | List / fetch orders |
 | POST | `/webhooks/payments` | ingestion | Internal — HMAC-signed gateway webhook intake, not for direct manual use |
+| GET | `/stats/activity` | ingestion | Daily payment and refund amounts by currency |
 | GET | `/stats` / `/stats/mismatches` | ingestion | Reconciliation state counts / recent mismatches |
 | GET | `/ledger` / `/ledger/balance` | ingestion | Ledger entries / trial balance (debits vs credits per account) |
 | POST | `/settlements` | ingestion | Upload a bank settlement CSV for batch reconciliation |
