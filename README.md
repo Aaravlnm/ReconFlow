@@ -47,54 +47,54 @@ ReconFlow is distributed under the [MIT License](LICENSE). It builds on PayRecon
 ```mermaid
 flowchart LR
     subgraph Browser
-        DASH[Dashboard SPA<br/>React + Vite]
+        DASH["Dashboard SPA<br/>React + Vite"]
     end
 
     subgraph MG["mock-gateway (Fastify)"]
-        SIM[Simulation service<br/>random delay / failure / pending / duplicate]
+        SIM["Simulation service<br/>random delay / failure / pending / duplicate"]
     end
 
     subgraph ING["ingestion (Fastify)"]
-        ORD[Orders API]
-        WH[Webhook intake<br/>HMAC verify + idempotency]
-        STATS[Stats / dashboard API]
-        LEDGER[Ledger API<br/>entries + trial balance]
-        SETTLE[Settlements API<br/>CSV upload + batch matching]
-        DOCS[Swagger UI /docs]
+        ORD["Orders API"]
+        WH["Webhook intake<br/>HMAC verify + idempotency"]
+        STATS["Stats / dashboard API"]
+        LEDGER["Ledger API<br/>entries + trial balance"]
+        SETTLE["Settlements API<br/>CSV upload + batch matching"]
+        DOCS["Swagger UI /docs"]
     end
 
     subgraph WRK["reconciliation-worker"]
-        CONS[Stream consumer<br/>consumer group + distributed lock]
-        REC[reconcile&#40;&#41; — pure matching logic]
-        LEDGERFN[createLedgerEntries&#40;&#41;<br/>pure double-entry logic]
-        RETRY[Retry scheduler<br/>sorted-set backoff]
+        CONS["Stream consumer<br/>consumer group + distributed lock"]
+        REC["reconcile() — pure matching logic"]
+        LEDGERFN["createLedgerEntries()<br/>pure double-entry logic"]
+        RETRY["Retry scheduler<br/>sorted-set backoff"]
     end
 
-    PG[(Postgres<br/>orders, payment_events, mismatches,<br/>dead_letter_events, ledger_entries,<br/>settlement_batches/records)]
-    R[(Redis<br/>idempotency keys, streams,<br/>distributed locks, retry schedule)]
+    PG[("Postgres<br/>orders, payment_events, mismatches,<br/>dead_letter_events, ledger_entries,<br/>settlement_batches/records")]
+    R[("Redis<br/>idempotency keys, streams,<br/>distributed locks, retry schedule")]
 
-    DASH -.->|CORS| ORD
-    DASH -.->|CORS| SIM
+    DASH -.->|"CORS"| ORD
+    DASH -.->|"CORS"| SIM
     DASH -.-> STATS
     DASH -.-> LEDGER
     DASH -.-> SETTLE
 
-    SIM -.->|async, signed webhook<br/>+ retries + duplicates| WH
-    WH -->|SETNX idempotency check| R
-    WH -->|upsert PaymentEvent| PG
-    WH -->|XADD payment-events| R
+    SIM -.->|"async, signed webhook<br/>+ retries + duplicates"| WH
+    WH -->|"SETNX idempotency check"| R
+    WH -->|"upsert PaymentEvent"| PG
+    WH -->|"XADD payment-events"| R
     ORD --> PG
     STATS --> PG
     LEDGER --> PG
-    SETTLE -->|match against PaymentEvent,<br/>flip LedgerEntry to SETTLED| PG
-    R -->|XREADGROUP| CONS
-    CONS -->|lock payment-event:id| R
+    SETTLE -->|"match against PaymentEvent,<br/>flip LedgerEntry to SETTLED"| PG
+    R -->|"XREADGROUP"| CONS
+    CONS -->|"lock payment-event:id"| R
     CONS --> REC
-    REC -->|update Order status,<br/>write Mismatch rows| PG
-    REC -->|on PAID / REFUNDED| LEDGERFN
-    LEDGERFN -->|balanced debit/credit pair,<br/>same DB transaction| PG
-    CONS -.->|failure: schedule| RETRY
-    RETRY -.->|due: XADD requeue| R
+    REC -->|"update Order status,<br/>write Mismatch rows"| PG
+    REC -->|"on PAID / REFUNDED"| LEDGERFN
+    LEDGERFN -->|"balanced debit/credit pair,<br/>same DB transaction"| PG
+    CONS -.->|"failure: schedule"| RETRY
+    RETRY -.->|"due: XADD requeue"| R
 ```
 
 **Why three backend services, not one monolith:** ingestion must respond to webhooks fast (ack pattern) and shouldn't block on reconciliation logic; the worker needs independent horizontal scaling and its own retry/backoff loop; the mock gateway needs to simulate an external, unreliable third party, which only makes sense as a genuinely separate process.
