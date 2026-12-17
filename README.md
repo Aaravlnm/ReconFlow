@@ -1,6 +1,5 @@
 # ReconX
-
-Maintained by [Aarav](https://github.com/Aaravlnm) · TypeScript · React · Fastify · PostgreSQL · Redis
+TypeScript · React · Fastify · PostgreSQL · Redis
 
 ReconX compares payment notifications with orders and bank settlement files. Operators can inspect mismatches and check whether ledger entries balance.
 
